@@ -66,7 +66,7 @@
   .order .mode { font-size: 11px; padding: 1px 7px; border-radius: 9px; }
   .mode.in { background: #f0b429; color: #2a1d00; } .mode.out { background: #4fc3f7; color: #00243a; }
   .order .el { margin-left: auto; font-size: 11px; color: #9fb3c8; font-variant-numeric: tabular-nums; }
-  .order ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; line-height: 1.35; }
+  .order ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; line-height: 1.35; max-height: 230px; overflow-y: auto; }
   .order li + li { margin-top: 2px; }
   .order li.done { color: #6f8399; text-decoration: line-through; text-decoration-color: #ff5c5c; text-decoration-thickness: 2px; }
   .order li small { display: block; color: #9fb3c8; font-size: 11px; }
@@ -293,6 +293,8 @@ const ART = {
   miniBag: s => SV(s, s, `<path d="M8 12 L32 12 L33 42 L7 42Z" fill="#b98a57" stroke="#8a6238"/><path d="M8 12 L12 6 L28 6 L32 12" fill="#a77a49" stroke="#8a6238"/><path d="M8 18 H32" stroke="#a37444"/>`, "0 0 40 46"),
   paperBag: s => SV(s, s, `<path d="M4 10 L36 10 L37 44 L3 44Z" fill="#b98a57" stroke="#8a6238"/><path d="M4 10 L9 4 L31 4 L36 10" fill="#a77a49" stroke="#8a6238"/><path d="M14 10 Q20 0 26 10" fill="none" stroke="#7a5530" stroke-width="2"/><path d="M4 16 H36" stroke="#a37444"/>`, "0 0 40 46"),
   parchment: s => SV(s, s, `<path d="M4 14 L30 8 L38 30 L10 38Z" fill="#fffdf6" stroke="#d9d2bf"/><path d="M17 11 L24 34" stroke="#e5dfcf" stroke-dasharray="2 2"/>`, "0 0 42 46"),
+  basket: s => SV(s, s, `<path d="M6 14 L42 14 L37 38 L11 38Z" fill="#c8102e" stroke="#7d0a1c"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${10 + i * 6} 16 L${13 + i * 4.6} 36" stroke="#ff6b7d" stroke-width="1.2"/>`).join("")}<path d="M5 14 H43" stroke="#7d0a1c" stroke-width="3" stroke-linecap="round"/>`, "0 0 48 46"),
+  trayOnly: s => SV(s, s, `<path d="M2 24 L46 24 L41 38 L7 38Z" fill="#6b3f2a" stroke="#3e2216"/><path d="M6 26 L42 26 L39 35 L9 35Z" fill="#7d4a32"/>`, "0 0 48 46"),
   tray: s => SV(s, s, `<path d="M2 30 L46 30 L42 40 L6 40Z" fill="#6b3f2a" stroke="#3e2216"/><path d="M12 16 L36 16 L33 31 L15 31Z" fill="#c8102e" stroke="#7d0a1c"/>${[0, 1, 2, 3].map(i => `<path d="M${15 + i * 6} 18 L${16 + i * 5} 30" stroke="#ff6b7d" stroke-width="1"/>`).join("")}`, "0 0 48 46"),
   napkin: s => SV(s, s, `<rect x="6" y="12" width="28" height="24" rx="1" fill="#fff" stroke="#ccc"/><path d="M6 12 L34 36" stroke="#eee"/><rect x="9" y="15" width="22" height="18" fill="none" stroke="#e6e6e6"/>`, "0 0 40 44"),
   oshibori: s => SV(s, s, `<rect x="4" y="14" width="32" height="20" rx="3" fill="#eef4fb" stroke="#b9c7d6"/><circle cx="20" cy="24" r="6" fill="#fff" stroke="#c8102e"/><circle cx="20" cy="23" r="2.4" fill="#c8102e"/><path d="M16 27 Q20 30 24 27" stroke="#c8102e" fill="none"/>`, "0 0 40 44"),
@@ -362,7 +364,8 @@ const CONT = {
   barrel: { label: "バーレル", kind: "inner", box: true, parch: 3, art: s => ART.barrel(s, false) },
   miniBag: { label: "ミニバッグ", kind: "outer", art: s => ART.miniBag(s) },
   paperBag: { label: "ペーパーバッグ", kind: "outer", art: s => ART.paperBag(s) },
-  tray: { label: "トレー＋バスケット", kind: "tray", art: s => ART.tray(s) }
+  tray: { label: "トレー", kind: "tray", art: s => ART.trayOnly(s) },
+  basket: { label: "バスケット", kind: "basket", art: s => ART.basket(s) }
 };
 // 写真4の表（そのまま）。範囲に入るならその包材だけが正解
 const EXACT = {
@@ -448,7 +451,7 @@ const HOT_COLOR = { "ホットコーヒー": "#2b170c", "リッチコーヒー":
 function menuGen(mode) {
   const M = [];
   const add = (w, f) => M.push({ w, f });
-  const inn = mode === "in";
+  const inn = false; // どんな注文でも来る（イートインでもバーレル等OK）
   add(6, () => { const n = pick(inn ? [1, 2, 3, 4, 5] : [1, 2, 3, 4, 5, 6]); return { name: `オリジナルチキン ${n}ピース`, comps: [{ t: "piece", cat: "or", n }], napkin: n }; });
   if (!inn) {
     add(1.2, () => ({ name: "オリジナルチキン10ピースバーレル", comps: [{ t: "piece", cat: "or", n: 10 }], napkin: 10 }));
@@ -502,22 +505,13 @@ const elapsed = () => now() + G.penalty;
 function spawnOrder() {
   const mode = Math.random() < .45 ? "in" : "out";
   const M = menuGen(mode);
-  const nLines = pick([1, 1, 2, 2, 2, 3, 3, 4]);
-  const lines = []; const pieceCats = new Set(); let tries = 0;
-  while (lines.length < nLines && tries++ < 50) {
+  const nLines = weighted([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n, i) => ({ w: [8, 10, 9, 7, 5, 4, 3, 2, 1.5, 1][i], n }))).n;   // 最大10品目
+  const lines = []; let tries = 0;
+  while (lines.length < nLines && tries++ < 80) {
     const L = weighted(M).f();
-    const pc = L.comps.filter(c => c.t === "piece").map(c => c.cat);
-    if (pc.some(c => pieceCats.has(c)) || new Set(pc).size !== pc.length) continue;   // 同じ種類のチキン等は1行だけ
-    if (lines.some(l => l.name === L.name)) continue;
-    if (mode === "in") {
-      const tot = [...lines, L].reduce((a, l) => a + l.comps.filter(c => c.t === "piece" && c.cat !== "nugget").reduce((b, c) => b + c.n, 0), 0);
-      if (tot > 6) continue;
-    }
-    if (L.yokubari && lines.some(l => l.yokubari)) continue;
-    pc.forEach(c => pieceCats.add(c));
+    if (lines.some(l => l.name === L.name && l.sub === L.sub)) continue;   // まったく同じ行は×数でまとめてあるので重ねない
     lines.push(L);
   }
-  if (!lines.length) return spawnOrder();
   const o = { id: uid++, no: G.nextNo++, mode, lines, t: now(), ws: { conts: [], drinks: [], acc: { napkin: 0, oshibori: 0, spoon: 0, ketchup: 0, sugar: 0 } } };
   G.orders.push(o);
   if (!G.active) G.active = o.id;
@@ -526,7 +520,31 @@ const activeOrder = () => G.orders.find(o => o.id === G.active) || null;
 
 /* ---------------- 判定 ---------------- */
 function comps(o) { const out = []; o.lines.forEach((l, li) => l.comps.forEach(c => out.push({ ...c, li }))); return out; }
-function pieceComp(o, cat) { return comps(o).find(c => c.t === "piece" && c.cat === cat) || null; }
+function pieceComps(o, cat) { return comps(o).filter(c => c.t === "piece" && c.cat === cat); }
+const holdsPieces = (o, k) => o.mode === "in" ? k.type === "basket" : CONT[k.type].kind === "inner";
+function pieceGroups(o, cat, extra) { // extra: {box, unit, part} を足した仮の状態
+  const gs = [];
+  o.ws.conts.filter(k => holdsPieces(o, k)).forEach(k => {
+    const its = k.items.filter(it => it.cat === cat);
+    let cnt = countCat(its, cat), vec = vecOf(its);
+    if (extra && extra.box === k) { cnt += extra.unit; if (extra.part) vec = vec.map((x, i) => x + (PARTS[i] === extra.part ? 1 : 0)); }
+    if (cnt > 0) gs.push({ k, type: k.type, cnt, vec });
+  });
+  return gs;
+}
+function compTypes(o, cat) { // 同じ (個数, パック) の行はまとめて数える
+  const m = new Map();
+  pieceComps(o, cat).forEach(c => { const key = c.n + "|" + (c.pack || ""); if (!m.has(key)) m.set(key, { n: c.n, pack: c.pack, left: 0 }); m.get(key).left++; });
+  return [...m.values()];
+}
+function assignable(o, cat, groups, useParts, useType) {
+  const ts = compTypes(o, cat);
+  const ok = (g, t) => g.cnt <= t.n && (!useType || o.mode === "in" || allowedConts(cat, t.n, t.pack).includes(g.type)) && (!useParts || cat !== "or" || extendable(g.vec, t.n));
+  const gs = [...groups].sort((a, b) => b.cnt - a.cnt);
+  const bt = i => { if (i === gs.length) return true; for (const t of ts) if (t.left > 0 && ok(gs[i], t)) { t.left--; if (bt(i + 1)) { t.left++; return true; } t.left++; } return false; };
+  return bt(0);
+}
+function feasible(o, cat, groups) { return assignable(o, cat, groups, true, true); }
 function vecOf(items) { const v = [0, 0, 0, 0, 0]; items.forEach(it => { if (it.part) v[PARTS.indexOf(it.part)] += (it.q || 1); }); return v; }
 function countCat(items, cat) { return items.filter(it => it.cat === cat).reduce((a, it) => a + (it.q || 1), 0); }
 function bagClass(x) { return x.isCont ? x.type : PROD[x.cat].cls; }
@@ -540,23 +558,21 @@ const isItemCat = cat => PROD[cat] && PROD[cat].kind === "item";
 
 function evaluate(o) {
   const ws = o.ws; const lineOk = o.lines.map(() => true);
-  const tray = ws.conts.find(c => c.type === "tray");
-  comps(o).filter(c => c.t === "piece").forEach(c => {
-    let ok = false;
-    if (o.mode === "in") {
-      if (tray) { const its = tray.basket.filter(it => it.cat === c.cat); ok = countCat(its, c.cat) === c.n && (c.cat !== "or" || validFull(vecOf(its))); }
-    } else {
-      ok = ws.conts.some(k => CONT[k.type].kind === "inner" && k.items.length && k.items.every(it => it.cat === c.cat) && countCat(k.items, c.cat) === c.n
-        && (c.cat !== "or" || validFull(vecOf(k.items))) && (!CONT[k.type].needBag || k.parent));
-    }
-    if (!ok) lineOk[c.li] = false;
+  // 箱・袋・バスケットもの：完成したグループと行を n で突き合わせる
+  const C = comps(o);
+  [...new Set(C.filter(c => c.t === "piece").map(c => c.cat))].forEach(cat => {
+    const done = pieceGroups(o, cat).filter(g => (cat !== "or" || validFull(g.vec)) && (o.mode === "in" || (g.k.items.every(it => it.cat === cat) && (!CONT[g.type].needBag || g.k.parent))));
+    const used = new Set();
+    C.filter(c => c.t === "piece" && c.cat === cat).sort((a, b) => b.n - a.n).forEach(c => {
+      const g = done.find(g => !used.has(g) && g.cnt === c.n && (o.mode === "in" || allowedConts(cat, c.n, c.pack).includes(g.type)));
+      if (g) used.add(g); else lineOk[c.li] = false;
+    });
   });
   const avail = {};
-  if (o.mode === "in") { if (tray) [...tray.items, ...tray.basket].forEach(it => { if (isItemCat(it.cat)) avail[it.cat] = (avail[it.cat] || 0) + (it.q || 1); }); }
-  else ws.conts.filter(k => CONT[k.type].kind === "outer").forEach(b => b.items.forEach(it => avail[it.cat] = (avail[it.cat] || 0) + (it.q || 1)));
-  comps(o).filter(c => c.t === "item").forEach(c => { const a = avail[c.cat] || 0; if (a >= c.n) avail[c.cat] = a - c.n; else { avail[c.cat] = 0; lineOk[c.li] = false; } });
+  ws.conts.forEach(k => { if (o.mode === "in" ? (k.type === "tray" || k.type === "basket") : CONT[k.type].kind === "outer") k.items.forEach(it => { if (isItemCat(it.cat)) avail[it.cat] = (avail[it.cat] || 0) + (it.q || 1); }); });
+  C.filter(c => c.t === "item").forEach(c => { const a = avail[c.cat] || 0; if (a >= c.n) avail[c.cat] = a - c.n; else { avail[c.cat] = 0; lineOk[c.li] = false; } });
   const dl = ws.drinks.map(d => ({ ...d }));
-  comps(o).filter(c => c.t === "drink").forEach(c => { const i = dl.findIndex(d => d.drink === c.drink && d.size === c.size); if (i >= 0) dl.splice(i, 1); else lineOk[c.li] = false; });
+  C.filter(c => c.t === "drink").forEach(c => { const i = dl.findIndex(d => d.drink === c.drink && d.size === c.size); if (i >= 0) dl.splice(i, 1); else lineOk[c.li] = false; });
   return lineOk;
 }
 function needDrinkLeft(o, drink, size) {
@@ -565,7 +581,7 @@ function needDrinkLeft(o, drink, size) {
 function itemNeed(o, cat) { return comps(o).filter(c => c.t === "item" && c.cat === cat).reduce((a, c) => a + c.n, 0); }
 function itemPlaced(o, cat) {
   let n = 0;
-  o.ws.conts.forEach(k => { if (k.type === "tray") n += countCat([...k.items, ...k.basket], cat); else if (CONT[k.type].kind === "outer") n += countCat(k.items, cat); });
+  o.ws.conts.forEach(k => { if (o.mode === "in" ? (k.type === "tray" || k.type === "basket") : CONT[k.type].kind === "outer") n += countCat(k.items, cat); });
   return n;
 }
 function accNeeds(o) {
@@ -647,7 +663,7 @@ function requestFry(id) {
 // 棚の包材をタップ：作業台に出す。何か持っていたら、そのまま中に入れる
 function tapShelfCont(type) {
   const o = needOrder(); if (!o) return;
-  if (o.mode === "in") return wrong("イートインは包材ではなくイートインバスケット", "カウンター下のトレー＋バスケットを使う。チキンはバスケットにパーチメント（ズラして折る）", ["tray"]);
+  if (o.mode === "in") return wrong("イートインは包材ではなくイートインバスケット", "カウンター下のバスケットを使う。チキンはバスケットにパーチメント（ズラして折る）", ["basket"]);
   const c = { id: uid++, type, items: [], parch: 0, parent: null };
   o.ws.conts.push(c);
   if (G.hand && G.hand.k !== "cont") return placeInto(o, c);
@@ -655,10 +671,18 @@ function tapShelfCont(type) {
 }
 function tapTray() {
   const o = needOrder(); if (!o) return;
-  if (o.mode === "out") return wrong("テイクアウトにトレー・バスケットは使いません", "イートインのときだけ。テイクアウトは包材に入れる");
+  if (o.mode === "out") return wrong("テイクアウトにトレーは使いません", "イートインのときだけ。テイクアウトは包材に入れる");
   let c = o.ws.conts.find(k => k.type === "tray");
-  if (!c) { c = { id: uid++, type: "tray", items: [], basket: [], parch: 0 }; o.ws.conts.push(c); }
+  if (!c) { c = { id: uid++, type: "tray", items: [], parch: 0 }; o.ws.conts.push(c); }
   else if (!G.hand) return info("トレーはもう作業台にあります");
+  if (G.hand && G.hand.k !== "cont") return placeInto(o, c);
+  render();
+}
+function tapBasket() {
+  const o = needOrder(); if (!o) return;
+  if (o.mode === "out") return wrong("テイクアウトにバスケットは使いません", "イートインのときだけ。テイクアウトは包材に入れる");
+  if (!o.ws.conts.some(k => k.type === "tray")) o.ws.conts.push({ id: uid++, type: "tray", items: [], parch: 0 });
+  const c = { id: uid++, type: "basket", items: [], parch: 0 }; o.ws.conts.push(c);
   if (G.hand && G.hand.k !== "cont") return placeInto(o, c);
   render();
 }
@@ -695,7 +719,8 @@ function placeInto(o, box) {
   if (h.k === "cont") return moveIntoBag(o, h.cid, box);
 }
 function addParchment(o, t) {
-  if (t.type === "tray") { if (t.parch >= 1) return info("パーチメントはもう敷いてあります"); t.parch++; G.hand = null; render(); toast("ok", "バスケットにパーチメントをズラして折って敷いた"); return; }
+  if (t.type === "tray") return info("パーチメントはバスケットに敷く", "", ["basket"]);
+  if (t.type === "basket") { if (t.parch >= 1) return info("パーチメントはもう敷いてあります"); t.parch++; G.hand = null; render(); toast("ok", "バスケットにパーチメントをズラして折って敷いた"); return; }
   if (!CONT[t.type].box) return info(CONT[t.type].label + "にパーチメントは使いません", "パーチメントは箱・バーレル・バスケットに");
   if (t.items.length) return info("先にパーチメントを敷いてから入れる");
   if (t.parch >= 4) return info("パーチメントはもう十分です");
@@ -704,59 +729,63 @@ function addParchment(o, t) {
   render();
 }
 function putPiece(o, id, P, unit, box) {
-  const c = pieceComp(o, P.cat);
-  if (!c) return wrong(`この注文（${o.no}番）に「${catLabel(P.cat)}」はありません`);
-  let cur;
+  const cs = pieceComps(o, P.cat);
+  if (!cs.length) { G.hand = null; return wrong(`この注文（${o.no}番）に「${catLabel(P.cat)}」はありません`); }
   if (o.mode === "in") {
-    if (box.type !== "tray") return info("イートインはトレーのバスケットへ");
+    if (box.type !== "basket") return info(`${catLabel(P.cat)}はバスケットへ`, "カウンター下からバスケットを出す（何個でも出せる）", ["basket"]);
     if (box.parch < 1) return wrong("バスケットにパーチメントを敷いてから", "イートインのチキンはイートインバスケットにパーチメント（ズラして折る）", ["c_parchment"]);
-    cur = box.basket;
   } else {
-    const allowed = allowedConts(P.cat, c.n, c.pack);
-    if (CONT[box.type].kind !== "inner") return info(`${catLabel(P.cat)}は先に包材（ピースバッグ・箱など）に入れる`, "ガラスケース最下段の包材置き場", allowed.map(a => "c_" + a));
-    if (box.items.length && box.items.some(it => it.cat !== P.cat)) return info("別の種類は別の包材に入れる", "同じBOXに別種類なら、パーチメントを分ける");
-    if (!box.items.length && !allowed.includes(box.type)) {
-      const ex = (EXACT[P.cat] || []).some(([, a, b]) => c.n >= a && c.n <= b) && c.pack !== "toku";
-      return wrong(`${catLabel(P.cat)} ${c.n}${P.cat === "potBox" ? "" : "個"}は${CONT[box.type].label}ではありません`,
-        `正しいのは：${allowed.map(a => CONT[a].label).join("／")}${ex ? "" : "（メモにない数なので、入る量が足りる包材ならOK）"}`, allowed.map(a => "c_" + a));
-    }
+    if (CONT[box.type].kind !== "inner") return info(`${catLabel(P.cat)}は先に包材（ピースバッグ・箱など）に入れる`, "ガラスケース最下段の包材置き場");
+    if (box.items.some(it => it.cat !== P.cat)) return info("別の種類は別の包材に入れる", "同じBOXに別種類なら、パーチメントを分ける");
+  }
+  const before = pieceGroups(o, P.cat), after = pieceGroups(o, P.cat, { box, unit, part: P.part });
+  const isNew = !before.some(g => g.k === box);
+  const total = after.reduce((a, g) => a + g.cnt, 0), need = cs.reduce((a, c) => a + c.n, 0);
+  if (total > need) { G.hand = null; return wrong(`${catLabel(P.cat)}は全部で${need}個です。多すぎます`); }
+  if (o.mode === "out" && isNew && !feasibleIgnoringParts(o, P.cat, before, box, unit)) {
+    // この包材をどの行に割り当てても、包材の種類が合わない
+    const allowed = [...new Set(cs.flatMap(c => allowedConts(P.cat, c.n, c.pack)))];
+    const desc = cs.map(c => `${c.n}${P.cat === "potBox" ? "" : "個"}→${allowedConts(P.cat, c.n, c.pack).map(x => CONT[x].label).join("/")}`).join("、");
+    G.hand = null;
+    return wrong(`この${catLabel(P.cat)}に${CONT[box.type].label}は使いません`, `${catLabel(P.cat)}：${desc}（メモにない数は、入る量が足りる包材ならOK）`, allowed.map(x => "c_" + x));
+  }
+  if (o.mode === "out") {
     const needP = CONT[box.type].parch || (CONT[box.type].box ? 1 : 0);
     if (box.parch < needP) return wrong("箱にはパーチメントを敷いてから", CONT[box.type].parch ? "バーレルはパーチメント3〜4枚" : "箱にはパーチメントを使う。ちゃんと包む", ["c_parchment"]);
-    cur = box.items;
   }
-  const have = countCat(cur, P.cat);
-  if (have + unit > c.n) return wrong(`${catLabel(P.cat)}は${c.n}個です。多すぎます`);
-  if (P.part) {
-    const v = vecOf(cur.filter(it => it.cat === "or")); v[PARTS.indexOf(P.part)]++;
-    if (!extendable(v, c.n)) {
-      const okParts = PARTS.filter(p => { const w = vecOf(cur.filter(it => it.cat === "or")); w[PARTS.indexOf(p)]++; return extendable(w, c.n); });
+  if (!feasible(o, P.cat, after)) {
+    if (P.part) {
+      const okParts = PARTS.filter(p => feasible(o, P.cat, pieceGroups(o, P.cat, { box, unit, part: p })));
+      const ns = [...new Set(cs.map(c => c.n))];
       G.hand = null;
-      return wrong(`${c.n}ピースに${PART_NAME[P.part]}は入れられません`,
-        `基本：1P＝ど・き・り／2〜5P＝サイ・ウィング確定（5Pはうどりさ＋ど・き・り）／6P以上は分けて組む。例：${exampleCombo(c.n)}`, okParts.map(p => "s_p_" + p));
+      return wrong(`そこに${PART_NAME[P.part]}は入れられません`,
+        `基本：1P＝ど・き・り／2〜5P＝サイ・ウィング確定（5Pはうどりさ＋ど・き・り）／6P以上は分けて組む。例：${ns.map(n => n + "P " + exampleCombo(n)).join("、")}`, okParts.map(p => "s_p_" + p));
     }
+    G.hand = null;
+    return wrong(`その入れ方だと注文の個数に合いません`, `${catLabel(P.cat)}：${cs.map(c => c.n + "個").join("・")} を別々の包材に`);
   }
   G.stock[id]--;
-  const ex = cur.find(it => it.cat === P.cat && it.part === P.part);
-  if (ex) ex.q = (ex.q || 1) + unit; else cur.push({ cat: P.cat, part: P.part, q: unit });
+  const ex = box.items.find(it => it.cat === P.cat && it.part === P.part);
+  if (ex) ex.q = (ex.q || 1) + unit; else box.items.push({ cat: P.cat, part: P.part, q: unit });
   return true;
 }
+function feasibleIgnoringParts(o, cat, others, box, unit) { return assignable(o, cat, [...others, { k: box, type: box.type, cnt: unit }], false, true); }
 function putItem(o, id, P, box) {
   const need = itemNeed(o, P.cat);
   if (!need) { G.hand = null; return wrong(`この注文（${o.no}番）に「${P.label}」はありません`); }
   if (itemPlaced(o, P.cat) >= need) { G.hand = null; return wrong(`${P.label}はもう足りています（${need}個）`); }
   if (o.mode === "in") {
-    if (box.type !== "tray") return info("イートインはトレーへ");
-    if (P.basket) {
-      if (box.parch < 1) return wrong("バスケットにパーチメントを敷いてから置く", "", ["c_parchment"]);
-      const ex = box.basket.find(it => it.cat === P.cat); if (ex) ex.q++; else box.basket.push({ cat: P.cat, q: 1 });
-    } else { const ex = box.items.find(it => it.cat === P.cat); if (ex) ex.q++; else box.items.push({ cat: P.cat, q: 1 }); }
+    if (box.type !== "tray" && box.type !== "basket") return info("イートインはトレーかバスケットへ");
+    if (P.basket && box.type !== "basket") return info(`${P.label}はバスケットへ`, "", ["basket"]);
+    if (box.type === "basket" && box.parch < 1) return wrong("バスケットにパーチメントを敷いてから置く", "", ["c_parchment"]);
+    const ex = box.items.find(it => it.cat === P.cat); if (ex) ex.q++; else box.items.push({ cat: P.cat, q: 1 });
     G.stock[id]--; return true;
   }
   if (CONT[box.type].kind !== "outer") return info(`${P.label}はミニバッグかペーパーバッグへ`, "テイクアウトのバーガー・ポテト・スロー・パイはバッグに入れる", ["c_miniBag", "c_paperBag"]);
   const list = [...bagContents(o, box), { cat: P.cat, q: 1 }];
   if (bagFill(box.type, list) > 1 + 1e-9) {
     const alt = box.type === "miniBag" && bagFill("paperBag", list) <= 1;
-    return wrong(`${CONT[box.type].label}にはもう入りません`, box.type === "miniBag" ? "ミニバッグ：ピースバッグ2・セット1・バーガー1〜2・パイ1〜4・ポテトS1〜4・L1〜2・Sスロー1〜6・M1〜3" : "ペーパーバッグ：よくばりセット1・セット2・バーガー3〜4", alt ? ["c_paperBag"] : null);
+    return wrong(`${CONT[box.type].label}にはもう入りません`, box.type === "miniBag" ? "ミニバッグ：ピースバッグ2・セット1・バーガー1〜2・パイ1〜4・ポテトS1〜4・L1〜2・Sスロー1〜6・M1〜3" : "ペーパーバッグ：よくばりセット1・セット2・バーガー3〜4（いっぱいなら2つ目のバッグへ）", alt ? ["c_paperBag"] : null);
   }
   const ex = box.items.find(it => it.cat === P.cat); if (ex) ex.q++; else box.items.push({ cat: P.cat, q: 1 });
   G.stock[id]--; return true;
@@ -782,7 +811,7 @@ function discardCont(cid) {
 }
 function addAcc(o, v) {
   if (v === "oshibori" && o.mode === "out") { G.hand = null; return wrong("おしぼりは「お召し上がり」の人にだけ", "テイクアウトにはつけない"); }
-  if (o.mode === "in" && !o.ws.conts.some(k => k.type === "tray")) return info("先にカウンター下からトレー＋バスケットを出す", "", ["tray"]);
+  if (o.mode === "in" && !o.ws.conts.some(k => k.type === "tray")) return info("先にカウンター下からトレーを出す", "", ["tray"]);
   o.ws.acc[v]++; render();
 }
 function removeAcc(v) { const o = activeOrder(); if (o && o.ws.acc[v] > 0) { o.ws.acc[v]--; render(); } }
@@ -899,7 +928,8 @@ function build() {
   // カウンター下
   $("#underIn").innerHTML = `<div class="ul">カウンター下</div>
     <div class="fridge"><span class="fl">冷蔵</span>${slotHTML("slawS", "スローS")}${slotHTML("slawM", "スローM")}</div>
-    <button class="cell cubby" data-id="tray" data-act="tray">${ART.tray(46)}トレー＋<br>バスケット</button>
+    <button class="cell cubby" data-id="tray" data-act="tray">${ART.trayOnly(46)}トレー</button>
+    <button class="cell cubby" data-id="basket" data-act="basket">${ART.basket(46)}バスケット</button>
     ${["napkin", "oshibori", "spoon", "ketchup", "sugar"].map(k => `<button class="cell cubby" data-id="a_${k}" data-act="acc" data-v="${k}">${ART[k](38)}${ACC_NAME[k]}</button>`).join("")}`;
   built = true;
 }
@@ -964,8 +994,10 @@ function contHTML(o, k) {
   const held = G.hand && G.hand.k === "cont" && G.hand.cid === k.id;
   let art = C.art(k.type === "tray" ? 62 : 52), ct = "";
   if (k.type === "tray") {
-    ct = `バスケット：${k.parch ? "パーチメント✓ " : "<b style='color:#c8102e'>パーチメントなし</b> "}${itemsText(k.basket)}<br>トレー：${itemsText(k.items)}${o.ws.drinks.length ? " ドリンク×" + o.ws.drinks.length : ""}`;
+    ct = `${esc(itemsText(k.items))}${o.ws.drinks.length ? " ドリンク×" + o.ws.drinks.length : ""}`;
     if (o.ws.drinks.length) art += o.ws.drinks.map(d => cupSVG(d.size, .85, true, drinkColor(d.drink, d.size)).replace('width="48" height="56"', 'width="34" height="40"')).join("");
+  } else if (k.type === "basket") {
+    ct = (k.parch ? "パーチメント✓ " : "<b style='color:#c8102e'>パーチメントなし</b> ") + esc(itemsText(k.items));
   } else {
     const kids = o.ws.conts.filter(x => x.parent === k.id);
     if (kids.length) art += kids.map(x => CONT[x.type].art(30)).join("");
@@ -1013,6 +1045,7 @@ document.addEventListener("click", e => {
     case "cont": return tapShelfCont(v);
     case "parch": return tapParch();
     case "tray": return tapTray();
+    case "basket": return tapBasket();
     case "acc": return tapAcc(v);
     case "rmacc": return removeAcc(v);
     case "order": G.active = +v; if (G.hand && G.hand.k === "cont") G.hand = null; return render();
@@ -1060,7 +1093,7 @@ function showStart() {
     <ul>
       <li><b>タップだけで遊べる</b>：商品をタップして「持つ」→ 置き先（作業台の包材・バッグ・トレー）をタップ。持ったまま棚の包材をタップすると、新しい包材を出してそのまま入れる</li>
       <li>テイクアウト：包材置き場（ケースの最下段）から包材を出す。箱には先にパーチメント。ピースバッグは、持ってからミニバッグをタップで袋に入る</li>
-      <li>イートイン：カウンター下のトレー＋バスケット → パーチメント → 商品</li>
+      <li>イートイン：カウンター下のトレーとバスケット（何個でも出せる）→ バスケットにパーチメント → チキン・ポテト等はバスケット、バーガー・ドリンクはトレー</li>
       <li>ドリンク：カップ → ドリンク（10秒） → リッド → カップを持ってトレー／作業台へ</li>
       <li>在庫0の棚をタップすると、フライヤーさんが60秒で作ってくれる</li>
       <li>間違えると「違います」＋正解が光って <b>+10秒</b>。ペナプ・おしぼり・スプーン・ケチャップの数は提供のときにチェック</li>
@@ -1093,7 +1126,7 @@ setInterval(() => tick(false), 250);
 showStart();
 
 /* テスト用フック（?selftest / ?shot） */
-window.__kfc = { get G() { return G; }, newGame, render, tapShelfProd, tapShelfCont, tapTray, tapParch, tapAcc, tapSurfCont, tapPad, tapCup, tapDrink, tapLid, tapReady, serve, evaluate, accNeeds, allowedConts, validFull, extendable, spawnOrder, start, finish };
+window.__kfc = { get G() { return G; }, newGame, render, tapShelfProd, tapShelfCont, tapTray, tapBasket, tapParch, tapAcc, tapSurfCont, tapPad, tapCup, tapDrink, tapLid, tapReady, serve, evaluate, accNeeds, allowedConts, validFull, extendable, spawnOrder, start, finish };
 if (location.search.includes("shot")) setTimeout(function () {
   start(); const o = G.orders[0];
   if (o.mode === "out") { tapShelfCont("miniBag"); } else { tapTray(); tapParch(); tapSurfCont(G.orders[0].ws.conts[0].id); }
@@ -1152,8 +1185,8 @@ if (location.search.includes("selftest")) setTimeout(function () {
 
   // 3 イートイン：OR2 + コーラM + チョコパイ（サイド）
   G = setup(mk(9003, "in", [{ name: "OR2", comps: [{ t: "piece", cat: "or", n: 2 }], napkin: 2 }, { name: "d", comps: [{ t: "drink", drink: "コーラ", size: "M" }], napkin: 0 }, { name: "pie", comps: [{ t: "item", cat: "chocopie", n: 1 }], napkin: 1 }]));
-  K.tapTray(); const tr = last(); K.tapParch(); K.tapSurfCont(tr);
-  put("p_s", tr); put("p_u", tr); put("chocopie", tr);
+  K.tapTray(); const tr = last(); K.tapBasket(); const bk = last(); K.tapParch(); K.tapSurfCont(bk);
+  put("p_s", bk); put("p_u", bk); put("chocopie", tr);
   acc("napkin", 3, tr); acc("oshibori", 1, tr);
   drink("M", "コーラ", "505"); K.tapPad(); ok("eat-in drink not on pad", G.orders[0].ws.drinks.length === 0); K.tapSurfCont(tr);
   ok("3 eval", K.evaluate(G.orders[0]).every(Boolean));
@@ -1169,6 +1202,34 @@ if (location.search.includes("selftest")) setTimeout(function () {
   acc("oshibori", 1); ok("oshibori takeout NG", G.mistakes === 4);
   drink("L", "コーラ", "300"); ok("L lid300 NG", G.mistakes === 5);
   G.hand = null; K.tapShelfCont("dinner"); ok("container created", G.orders[0].ws.conts.length === 4);
+  // 5 同じチキンが2行（1P と 2P）：どの袋に入れても割り当てがつけばOK
+  G = setup(mk(9005, "out", [{ name: "OR1", comps: [{ t: "piece", cat: "or", n: 1 }], napkin: 1 }, { name: "OR2", comps: [{ t: "piece", cat: "or", n: 2 }], napkin: 2 }]));
+  K.tapShelfCont("pieceBag"); const a1 = last(); put("p_s", a1); put("p_u", a1);
+  K.tapShelfCont("pieceBag"); const a2 = last(); put("p_r", a2);
+  ok("5 two OR lines ok", G.mistakes === 0, "m=" + G.mistakes);
+  K.tapShelfCont("pieceBag"); const a3 = last(); put("p_d", a3); ok("5 too many", G.mistakes === 1);
+  G.orders[0].ws.conts = G.orders[0].ws.conts.filter(c => c.id !== a3);
+  K.tapShelfCont("miniBag"); const a4 = last(); G.hand = null; K.tapSurfCont(a1); K.tapSurfCont(a4); K.tapSurfCont(a2); K.tapSurfCont(a4);
+  ok("5 eval", K.evaluate(G.orders[0]).every(Boolean), JSON.stringify(K.evaluate(G.orders[0])));
+  // 6 OR1 と OR3：3P用のスナックボックスに1つ目を入れても、まだ合う
+  G = setup(mk(9006, "out", [{ name: "OR1", comps: [{ t: "piece", cat: "or", n: 1 }], napkin: 1 }, { name: "OR3", comps: [{ t: "piece", cat: "or", n: 3 }], napkin: 3 }]));
+  K.tapShelfCont("snack"); const b1 = last(); K.tapParch(); K.tapSurfCont(b1); put("p_s", b1); put("p_u", b1); put("p_k", b1);
+  K.tapShelfCont("dinner"); const b2 = last(); K.tapParch(); K.tapSurfCont(b2); put("p_d", b2); ok("6 OR1 in dinner NG", G.mistakes === 1, "m=" + G.mistakes);
+  K.tapShelfCont("pieceBag"); const b3 = last(); put("p_u", b3); ok("6 OR1 wing NG", G.mistakes === 2, "m=" + G.mistakes);
+  put("p_d", b3); ok("6 OR1 drum ok", G.mistakes === 2);
+  // 7 イートインで2つのバスケット
+  G = setup(mk(9007, "in", [{ name: "OR2", comps: [{ t: "piece", cat: "or", n: 2 }], napkin: 2 }, { name: "OR1", comps: [{ t: "piece", cat: "or", n: 1 }], napkin: 1 }]));
+  K.tapBasket(); const c1 = last(); K.tapParch(); K.tapSurfCont(c1); put("p_s", c1); put("p_u", c1);
+  K.tapBasket(); const c2 = last(); K.tapParch(); K.tapSurfCont(c2); put("p_k", c2);
+  ok("7 eval", K.evaluate(G.orders[0]).every(Boolean) && G.mistakes === 0, "m=" + G.mistakes);
+  // 8 1Pの行が10個：遅くならない
+  G = setup(mk(9008, "out", Array.from({ length: 10 }, (_, i) => ({ name: "OR1-" + i, comps: [{ t: "piece", cat: "or", n: 1 }], napkin: 1 }))));
+  const t0 = performance.now();
+  for (let i = 0; i < 9; i++) { K.tapShelfCont("pieceBag"); put("p_d", last()); }
+  K.tapShelfCont("pieceBag"); put("p_u", last());
+  ok("8 10 lines fast", performance.now() - t0 < 1500 && G.mistakes === 1, "ms=" + Math.round(performance.now() - t0) + " m=" + G.mistakes);
+  let big = 0, mx = 0; for (let i = 0; i < 300; i++) { K.G.orders = []; K.spawnOrder(); const n = K.G.orders[0].lines.length; mx = Math.max(mx, n); if (n < 1 || n > 10) big++; }
+  ok("lines 1..10", big === 0, "max=" + mx);
   let bad = 0; for (let i = 0; i < 400; i++) { K.G.orders = []; K.spawnOrder(); const o = K.G.orders[0]; if (!o || !o.lines.length) bad++; }
   ok("spawn 400", bad === 0);
   const out = document.createElement("pre"); out.id = "testout"; out.textContent = R.join("\n"); document.body.appendChild(out);

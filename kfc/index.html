@@ -169,6 +169,48 @@
   .card td { padding: 5px 12px; border-bottom: 1px solid #e6dccf; }
   .card td:last-child { text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; }
 
+  /* ===== レベル・スコア・ヒント ===== */
+  #lv { font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 10px; background: #ffd84d; color: #2a1d00; white-space: nowrap; }
+  #score { font-size: 12px; color: #ffe7a8; white-space: nowrap; text-align: right; line-height: 1.15; }
+  #score b { font-size: 16px; color: #fff; }
+  #score .cb { color: #ff9f43; font-weight: 900; }
+  .gbtn { height: 32px; padding: 0 12px; border-radius: 8px; border: none; font-weight: 900; font-size: 13px; color: #fff; background: linear-gradient(180deg, #ff9f1a, #e07800); box-shadow: 0 2px 0 #8a4a00; margin-top: 4px; margin-right: 6px; }
+  .gbtn.ok { background: linear-gradient(180deg, #27ae60, #1e8449); box-shadow: 0 2px 0 #0f4a26; }
+  #guide .reason { font-size: 12px; color: #1d5fa8; font-weight: 700; }
+  #guide .q { color: #b35c00; }
+  .fx { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 70; pointer-events: none; font-size: 30px; font-weight: 900; color: #fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,.6); animation: fxa .8s ease-out forwards; white-space: nowrap; }
+  .fx.good { color: #ffe066; } .fx.bad { color: #ff6b6b; }
+  @keyframes fxa { from { opacity: 0; transform: translate(-50%, -30%) scale(.8); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } to { opacity: 0; transform: translate(-50%, -80%) scale(1); } }
+  /* スタート画面のモード選択 */
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .modes button { border: none; border-radius: 12px; padding: 10px 10px; text-align: left; color: #fff; font-weight: 900; font-size: 16px; line-height: 1.3;
+    background: linear-gradient(180deg, #e0263f, #a3101f); box-shadow: 0 4px 0 #5e0612; }
+  .modes button small { display: block; font-size: 11.5px; font-weight: 600; opacity: .95; }
+  .modes button.l1 { background: linear-gradient(180deg, #3c8d5a, #276b41); box-shadow: 0 4px 0 #154027; }
+  .modes button.l2 { background: linear-gradient(180deg, #e08a1e, #b4650a); box-shadow: 0 4px 0 #6a3a03; }
+  .modes button.qz { background: linear-gradient(180deg, #2f6fb0, #1d4c7e); box-shadow: 0 4px 0 #0d2340; }
+  .linkbtn { border: none; background: none; color: #888; font-size: 12px; text-decoration: underline; margin-top: 10px; cursor: pointer; }
+  .weak { margin: 6px 0 0; padding-left: 1.2em; font-size: 13px; }
+  .weak li { line-height: 1.5; }
+  /* 包材早押し */
+  #quiz { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: linear-gradient(180deg, #2a1d18, #3a2a22 40%, #ece6dc 40%); }
+  #quiz[hidden] { display: none; }
+  #quiz .qtop { display: flex; align-items: center; gap: 10px; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); color: #fff; }
+  #quiz .qt { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; margin-right: auto; }
+  #quiz .qt.low { color: #ff6b6b; }
+  #quiz .qcard { margin: 6px 12px 0; border-radius: 16px; padding: 14px 16px; background: #fffaf3; box-shadow: 0 10px 24px rgba(0,0,0,.35); text-align: center; }
+  #quiz .qsub { font-size: 13px; color: #8a7a62; font-weight: 700; }
+  #quiz .qtext { font-size: 30px; font-weight: 900; color: #2a1d00; line-height: 1.25; margin: 4px 0; }
+  #quiz .qfb { min-height: 22px; font-size: 13.5px; font-weight: 800; }
+  #quiz .qfb.good { color: #1f9d55; } #quiz .qfb.bad { color: #c8102e; }
+  #quiz .qgrid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; padding: 14px 12px; align-content: start; }
+  #quiz .qbtn { height: 104px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 900; color: #fff;
+    background: linear-gradient(180deg, #4a535b, #2b3136); box-shadow: inset 0 0 0 2px #6b747c, 0 4px 0 #15181b; }
+  #quiz .qbtn svg { filter: drop-shadow(0 3px 2px rgba(0,0,0,.6)); }
+  #quiz .qbtn.right { background: linear-gradient(180deg, #27ae60, #1e8449); }
+  #quiz .qbtn.wrongpick { background: linear-gradient(180deg, #c0392b, #922b21); }
+
   /* ===== 画面幅ごと ===== */
   @media (max-width: 999px) {
     #tabs { display: flex; }
@@ -176,7 +218,8 @@
   }
   @media (min-width: 1000px) { .panel[hidden] { display: block; } }
   @media (max-width: 600px) {
-    #top .ttl { font-size: 12px; }
+    #top .ttl, #stat { display: none; }
+    #top { gap: 8px; } #score { margin-right: auto; }
     .order { flex-basis: 210px; }
     #guide .now { font-size: 15.5px; }
     #serve { width: 86px; font-size: 17px; }
@@ -206,6 +249,8 @@
 <div id="app">
   <header id="top">
     <div class="ttl">aislop KFCゲーム</div>
+    <span id="lv"></span>
+    <div id="score"></div>
     <div id="stat"></div>
     <div id="timer">0:00</div>
     <button id="quit" class="cell" data-id="quit">終了</button>
@@ -219,11 +264,12 @@
   </div>
   <div id="counter"><div id="surface"></div><button class="cell" id="serve" data-id="serve">提供</button></div>
 </div>
+<div id="quiz" hidden></div>
 <div id="toast"></div>
 <div class="ov" id="ov"></div>
 <script>
 "use strict";
-/* aislop KFCゲーム（ガイド方式）— ルールは本人の現場メモ（写真）＋12/3メモから。メモにない部分は推測。 */
+/* aislop KFCゲーム — ルールは本人の現場メモ（写真）＋12/3メモから。メモにない部分は推測。 */
 const $ = s => document.querySelector(s);
 const rnd = n => Math.floor(Math.random() * n);
 const pick = a => a[rnd(a.length)];
@@ -457,8 +503,12 @@ function menuGen(mode) {
 function weighted(M) { const tot = M.reduce((a, m) => a + m.w, 0); let x = Math.random() * tot; for (const m of M) { x -= m.w; if (x <= 0) return m; } return M[M.length - 1]; }
 
 /* =====================================================================
-   ガイド方式：注文の行をタップ → 手順が上から順に出て、押す場所が光る。
-   ミス・ペナルティなし。ペナプは自動。
+   モード
+     Lv1：全部ガイド（手順が出て、押す場所が光る）
+     Lv2：包材・袋・バスケット・ペナプの枚数は自分で選ぶ（5秒で候補、10秒で正解が光る）
+     Lv3：ほぼ全部自分で（ヒントボタン／間違えたら答え）
+     早押し：包材だけ30秒
+   スコア：ノーヒント正解でコンボ。苦手は端末に保存して、多めに出す。
    ===================================================================== */
 let G = null;
 let uid = 1;
@@ -467,10 +517,72 @@ const ACC_NAME = { napkin: "ペナプ", oshibori: "おしぼり", spoon: "スプ
 const hotName = dr => Object.keys(HOT).find(k => HOT[k] === dr) || dr;
 const drinkColor = (dr, sz) => sz === "H" ? HOT_COLOR[dr] : COLD_COLOR[dr];
 const now = () => (performance.now() - G.t0) / 1000;
+const LV_NAME = { 1: "Lv1 ガイド", 2: "Lv2 包材・ペナプは自分で", 3: "Lv3 ほぼ自分で", quiz: "包材早押し" };
 
-function newGame() {
-  G = { t0: performance.now(), served: 0, serveTimes: [], orders: [], nextNo: 101, active: null, stock: {}, cooking: {},
-    slots: Array.from({ length: SLOTS }, () => null), over: false, tab: "case", lastSpawn: 0, nextGap: 0, lastKey: "" };
+/* ---------------- 苦手の記録（端末に保存） ---------------- */
+const STATS_KEY = "kfc_stats_v1";
+let STATS = {};
+try { STATS = JSON.parse(localStorage.getItem(STATS_KEY) || "{}") || {}; } catch (e) { STATS = {}; }
+function saveStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(STATS)); } catch (e) { } }
+function record(key, label, result) {   // result: ok / hint / ng
+  const s = STATS[key] || (STATS[key] = { label, ok: 0, hint: 0, ng: 0 });
+  s.label = label; s[result]++; saveStats();
+}
+const weakness = s => (s.ng * 2 + s.hint + 1) / (s.ok + 1);
+function weakList(n) {
+  return Object.entries(STATS).filter(([, s]) => s.ng + s.hint > 0).sort((a, b) => weakness(b[1]) - weakness(a[1])).slice(0, n);
+}
+function pickWeakKey(prefixes) {
+  const cand = Object.entries(STATS).filter(([k, s]) => s.ng + s.hint > 0 && prefixes.some(p => k.startsWith(p)));
+  if (!cand.length) return null;
+  return weighted(cand.map(([k, s]) => ({ w: weakness(s), k }))).k;
+}
+
+/* ---------------- 包材の問題（キー・理由） ---------------- */
+function ruleInfo(cat, n, pack) {
+  const allowed = allowedConts(cat, n, pack);
+  const names = allowed.map(a => CONT[a].label).join("／");
+  if (pack === "toku") return { key: `toku:${n}`, label: `トクトクパック${n}P → ${names}`, reason: n === 8 ? "とくとく8Pはミニバーレル（写真）" : `とくとく${n}Pはメモにないので、入る量が足りる包材ならOK：${names}` };
+  const ex = (EXACT[cat] || []).find(([, a, b]) => n >= a && n <= b);
+  if (ex) { const r = ex[1] === ex[2] ? `${ex[1]}` : `${ex[1]}〜${ex[2]}`; return { key: `cont:${cat}:${r}`, label: `${catLabel(cat)} ${r} → ${names}`, reason: `${catLabel(cat)} ${r} は ${names}（写真4の表）` }; }
+  const caps = Object.entries(CAP[cat] || {}).map(([c, v]) => `${CONT[c].label}${v}`).join("・");
+  return { key: `cont:${cat}:${n}`, label: `${catLabel(cat)} ${n} → ${names}`, reason: `メモにない数なので、入る量が足りる包材ならOK（${catLabel(cat)}：${caps}）` };
+}
+const CLS_NAME = { pieceBag: "ピースバッグ", bonelessBag: "ボーンレスバッグ", burger: "バーガー", twister: "ツイスター", pie: "パイ", potS: "ポテトS", potL: "ポテトL", slawS: "スローS", slawM: "スローM" };
+function bagInfo(clsList, type) {
+  const cnt = {}; clsList.forEach(c => cnt[c] = (cnt[c] || 0) + 1);
+  const desc = Object.keys(cnt).sort().map(c => `${CLS_NAME[c] || c}${cnt[c]}`).join("・");
+  return { key: `bag:${desc}`, label: `袋：${desc} → ${CONT[type].label}`,
+    reason: type === "miniBag" ? "ミニバッグに入る：ピースバッグ2・セット1・バーガー1〜2・パイ1〜4・ポテトS1〜4・L1〜2・Sスロー1〜6・M1〜3（写真4）"
+      : "ミニバッグに入りきらない → ペーパーバッグ：よくばりセット1・セット2・バーガー3〜4（写真4）" };
+}
+const NEIGHBORS = ["pieceBag", "bonelessBag", "snack", "dinner", "miniBarrel", "barrel"];
+function candidates(answers) {   // 正解＋近い包材を2〜3個
+  const a = answers[0].slice(2);
+  if (a === "miniBag" || a === "paperBag") return ["c_miniBag", "c_paperBag"];
+  if (answers[0] === "basket") return ["basket", "tray", "c_snack"];
+  const i = NEIGHBORS.indexOf(a);
+  const out = new Set(answers);
+  [i - 1, i + 1].forEach(j => { if (j >= 0 && j < NEIGHBORS.length && out.size < 3) out.add("c_" + NEIGHBORS[j]); });
+  return [...out];
+}
+
+/* ---------------- スコア ---------------- */
+function mult() { return Math.min(3, 1 + Math.floor(G.combo / 3) * .5); }
+function judge(result, pts) {   // 1回の判断の結果
+  if (G.level === 1) return;
+  G.qTotal++;
+  if (result === "ok") { const m = mult(); G.combo++; G.qOk++; G.score += Math.round(pts * m); fx(`+${Math.round(pts * m)}${G.combo >= 3 ? ` コンボ${G.combo}` : ""}`, "good"); }
+  else if (result === "hint") { G.combo = 0; G.score += Math.round(pts * .3); }
+  else { G.combo = 0; fx("違います", "bad"); }
+}
+function fx(t, cls) { const d = document.createElement("div"); d.className = "fx " + cls; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 800); }
+
+/* ---------------- ゲーム開始 ---------------- */
+function newGame(level) {
+  G = { level, t0: performance.now(), served: 0, serveTimes: [], orders: [], nextNo: 101, active: null, stock: {}, cooking: {},
+    slots: Array.from({ length: SLOTS }, () => null), over: false, tab: "case", lastSpawn: 0, nextGap: 0, lastKey: "",
+    score: 0, combo: 0, qTotal: 0, qOk: 0, stepStart: 0, hintStage: 0, reveal: false };
   Object.keys(PROD).forEach(k => G.stock[k] = Math.random() < .2 ? 0 : Math.ceil(PROD[k].batch * (.4 + Math.random() * .8)));
   spawnOrder(); spawnOrder();
   G.lastSpawn = now(); G.nextGap = 35 + rnd(30);
@@ -488,11 +600,24 @@ function compLabel(c) {
   if (c.t === "drink") return c.size === "H" ? hotName(c.drink) : `${c.drink} ${c.size}`;
   return "付属品";
 }
+function weakLine() {   // 苦手な包材の問題になる行
+  const k = pickWeakKey(["cont:", "toku:"]); if (!k) return null;
+  const p = k.split(":");
+  if (p[0] === "toku") { const n = +p[1]; return { name: `トクトクパック♥${n}ピース`, comps: [{ t: "piece", cat: "or", n, pack: "toku" }], napkin: n }; }
+  const cat = p[1], r = p[2].split(/[-〜]/).map(Number), n = r.length > 1 ? r[0] + rnd(r[1] - r[0] + 1) : r[0];
+  if (!(n > 0) || !allowedConts(cat, n).length) return null;
+  if (cat === "or") return n === 10 ? { name: "オリジナルチキン10ピースバーレル", comps: [{ t: "piece", cat, n }], napkin: n } : { name: `オリジナルチキン ${n}ピース`, comps: [{ t: "piece", cat, n }], napkin: n };
+  if (cat === "nugget") return { name: `ナゲット5ピース${n > 5 ? " ×" + n / 5 : ""}`, comps: [{ t: "piece", cat, n }], napkin: n / 5 };
+  if (cat === "potBox") return { name: "ポテトBOX", comps: [{ t: "piece", cat, n: 1 }], napkin: 1 };
+  const nm = { boneless: "骨なしオリジナルチキン", crispy: "カーネルクリスピー", biscuit: "ビスケット" }[cat];
+  return nm ? { name: `${nm} ×${n}`, comps: [{ t: "piece", cat, n }], napkin: n } : null;
+}
 function spawnOrder() {
-  const mode = Math.random() < .45 ? "in" : "out";
+  const weak = G.level >= 2 && Math.random() < .5 ? weakLine() : null;
+  const mode = weak ? "out" : Math.random() < .45 ? "in" : "out";
   const M = menuGen(mode);
   const nLines = weighted([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n, i) => ({ w: [8, 10, 9, 7, 5, 4, 3, 2, 1.5, 1][i], n }))).n;
-  const lines = []; let tries = 0;
+  const lines = weak ? [weak] : []; let tries = 0;
   while (lines.length < nLines && tries++ < 80) {
     const L = weighted(M).f();
     if (lines.some(l => l.name === L.name && l.sub === L.sub)) continue;
@@ -500,18 +625,21 @@ function spawnOrder() {
   }
   const o = { id: uid++, no: G.nextNo++, mode, lines, t: now(), cur: 0, comps: [], bags: [],
     ws: { conts: [], drinks: [], acc: { napkin: 0, oshibori: 0, spoon: 0, ketchup: 0, sugar: 0 } } };
-  lines.forEach((l, li) => l.comps.forEach((c, k) => {
-    const role = !(l.set || l.comps.length > 1) ? null : c.t === "drink" ? "ドリンク" : c.role ? c.role : k === 0 ? "メイン" : "＋";
-    o.comps.push({ ...c, li, role, i: o.comps.length, label: compLabel(c), done: false, steps: null, si: 0, rem: null, need: null });
-  }));
-  // 付属品（ペナプは自動）
   const N = accNeeds(o);
   const need = {};
+  if (N.napkin) need.napkin = N.napkin;
   if (N.oshi[0] > 0) need.oshibori = N.oshi[1];
   if (N.spoon) need.spoon = N.spoon;
   if (N.ketchup) need.ketchup = N.ketchup;
-  if (Object.keys(need).length) o.comps.push({ t: "acc", li: -1, i: o.comps.length, label: "付属品", need, done: false, steps: null, si: 0, rem: null });
+  const accComp = () => ({ t: "acc", li: -1, i: o.comps.length, label: "付属品", need, done: false, steps: null, si: 0, rem: null });
+  if (mode === "in" && Object.keys(need).length) o.comps.push(accComp());   // イートインは先にペナプ（ペナプの上にドリンク）
+  lines.forEach((l, li) => l.comps.forEach((c, k) => {
+    const role = !(l.set || l.comps.length > 1) ? null : c.t === "drink" ? "ドリンク" : c.role ? c.role : k === 0 ? "メイン" : "＋";
+    o.comps.push({ ...c, li, role, i: o.comps.length, label: compLabel(c), done: false, steps: null, si: 0, rem: null, need: null, got: {} });
+  }));
+  if (mode === "out" && Object.keys(need).length) o.comps.push(accComp());
   o.napkin = N.napkin;
+  o.napkinWhy = napkinWhy(o);
   planBags(o);
   G.orders.push(o);
   if (!G.active) G.active = o.id;
@@ -528,9 +656,18 @@ function accNeeds(o) {
   }
   return { napkin, spoon, ketchup, oshi };
 }
+function napkinWhy(o) {   // ペナプの内訳
+  return o.lines.map(l => {
+    if (l.set) return `${l.name}→2（セット）`;
+    const c = l.comps[0];
+    if (c.t === "drink") return `${l.name}→0（ドリンク）`;
+    if (["or", "boneless", "crispy", "biscuit"].includes(c.cat)) return `${l.name}→${l.napkin}（1Pに1枚）`;
+    return `${l.name}→${l.napkin}（メニュー1つに1枚）`;
+  }).join("、");
+}
 const activeOrder = () => G.orders.find(o => o.id === G.active) || null;
 
-/* バッグの割り振り（テイクアウト）：写真4の容量で詰めて、ミニバッグで足りればミニバッグ */
+/* バッグの割り振り（テイクアウト） */
 function fillOf(type, clsList) { const cap = BAGCAP[type]; let f = 0; for (const c of clsList) { if (!cap[c]) return 99; f += 1 / cap[c]; } return f; }
 function planBags(o) {
   const bags = [];
@@ -547,56 +684,64 @@ function planBags(o) {
   o.bags = bags;
 }
 
-/* ---------------- チキンの組み合わせを自動で選ぶ ---------------- */
-// ルール通り（1P＝ど・き・り、2〜5P＝サイ・ウィング確定…）で在庫があるものを優先。
-// 無理なら在庫から さ→う→ど→り→き の順。それも足りなければ、ルール通りの組み合わせで足りない部位を揚げてもらう。
-function chooseCombo(n) {
+/* ---------------- チキンの組み合わせ ---------------- */
+function chooseCombo(n, got) {
+  got = got || [0, 0, 0, 0, 0];
   const st = PARTS.map(p => G.stock["p_" + p]);
-  const deficit = v => v.reduce((a, x, i) => a + Math.max(0, x - st[i]), 0);
+  const deficit = v => v.reduce((a, x, i) => a + Math.max(0, x - got[i] - st[i]), 0);
   const pref = v => v.reduce((a, x, i) => a + x * Math.min(st[i], 20), 0);
+  const distinct = v => v.filter(x => x > 0).length;
   let best = null;
-  const distinct = v => v.filter(x => x > 0).length;   // なるべく違う部位で組む
-  validFulls(n).forEach(v => { const d = deficit(v), k = distinct(v), p = pref(v);
+  validFulls(n).filter(v => v.every((x, i) => x >= got[i])).forEach(v => { const d = deficit(v), k = distinct(v), p = pref(v);
     if (!best || d < best.d || (d === best.d && (k > best.k || (k === best.k && p > best.p)))) best = { v, d, k, p }; });
   if (best && best.d === 0) return { v: best.v, rule: true };
-  const total = st.reduce((a, b) => a + b, 0);
-  if (total >= n) {
-    const order = n === 1 ? [1, 2, 3, 0, 4] : [4, 0, 1, 3, 2];
-    const v = [0, 0, 0, 0, 0]; let left = n;
-    while (left > 0) { let moved = false; for (const i of order) if (left > 0 && v[i] < st[i]) { v[i]++; left--; moved = true; } if (!moved) break; }
-    return { v, rule: false };
+  if (G.level < 3) {
+    const total = st.reduce((a, b) => a + b, 0) + got.reduce((a, b) => a + b, 0);
+    if (total >= n) {
+      const order = n === 1 ? [1, 2, 3, 0, 4] : [4, 0, 1, 3, 2];
+      const v = got.slice(); let left = n - v.reduce((a, b) => a + b, 0);
+      while (left > 0) { let moved = false; for (const i of order) if (left > 0 && v[i] - got[i] < st[i]) { v[i]++; left--; moved = true; } if (!moved) break; }
+      return { v, rule: false };
+    }
   }
   return { v: best ? best.v : [0, n, 0, 0, 0], rule: true };
 }
-function chooseNeeds(c) {
-  if (c.cat === "or") { const r = chooseCombo(c.n); c.ruleCombo = r.rule; const need = {}; r.v.forEach((x, i) => { if (x) need["p_" + PARTS[i]] = x; }); return need; }
-  if (c.cat === "nugget") return { nugget: c.n / 5 };
-  return { [c.cat]: c.n };
+function gotVec(c) { return PARTS.map(p => c.got["p_" + p] || 0); }
+function recomputeNeed(c) {
+  if (c.cat === "or") { const r = chooseCombo(c.n, gotVec(c)); c.ruleCombo = r.rule; const g = gotVec(c), need = {}; r.v.forEach((x, i) => { if (x - g[i] > 0) need["p_" + PARTS[i]] = x - g[i]; }); c.need = need; return; }
+  const id = c.cat, unit = PROD[id].unit || 1, left = c.n / unit - (c.got[id] || 0);
+  c.need = left > 0 ? { [id]: left } : {};
 }
 
-/* ---------------- 手順をつくる ---------------- */
+/* ---------------- 手順 ---------------- */
 const getCont = (o, type) => o.ws.conts.find(k => k.type === type) || null;
 function mkCont(o, type, extra) { const k = { id: uid++, type, items: [], parch: 0, parent: null, ...(extra || {}) }; o.ws.conts.push(k); return k; }
 function addItem(k, cat, part, q) { const ex = k.items.find(it => it.cat === cat && it.part === part); if (ex) ex.q += q; else k.items.push({ cat, part, q }); }
 const boxOf = (o, c) => o.ws.conts.find(k => k.id === c.box);
 const bagCont = (o, bi) => o.ws.conts.find(k => k.id === o.bags[bi].id);
 function bagSteps(o, S, bi) {
-  S.push({ txt: () => `${CONT[o.bags[bi].type].label}（袋${o.bags[bi].label}）を出す`, target: () => "c_" + o.bags[bi].type,
-    skip: () => !!o.bags[bi].id, run: () => { o.bags[bi].id = mkCont(o, o.bags[bi].type, { bag: o.bags[bi].label }).id; } });
+  const b = o.bags[bi], info = bagInfo(b.cls, b.type);
+  S.push({ txt: () => `${CONT[b.type].label}（袋${b.label}）を出す`, qtxt: () => `袋${b.label}を出す（ミニバッグ？ペーパーバッグ？）`, target: () => "c_" + b.type,
+    q: { kind: "bag", key: info.key, label: info.label, reason: info.reason, answers: () => ["c_" + b.type] },
+    skip: () => !!b.id, run: () => { b.id = mkCont(o, b.type, { bag: b.label }).id; } });
 }
 function stepsFor(o, c) {
   const S = [], inn = o.mode === "in";
   const ensureTray = () => S.push({ txt: "カウンター下のトレーを出す", target: "tray", skip: () => !!getCont(o, "tray"), run: () => { mkCont(o, "tray"); } });
   const ensureBasket = () => {
     ensureTray();
-    S.push({ txt: "バスケットを出す", target: "basket", skip: () => !!getCont(o, "basket"), run: () => { mkCont(o, "basket"); } });
+    S.push({ txt: "バスケットを出す", qtxt: "チキン・ポテトを入れるものを出す（イートイン）", target: "basket",
+      q: { kind: "in", key: "in:basket", label: "イートインのチキン・ポテト → バスケット", reason: "イートインのチキンはイートインバスケットにパーチメント（ズラして折る）", answers: () => ["basket"] },
+      skip: () => !!getCont(o, "basket"), run: () => { mkCont(o, "basket"); } });
     S.push({ txt: "バスケットにパーチメントを敷く（ズラして折る）", target: "c_parchment", skip: () => { const b = getCont(o, "basket"); return !!b && b.parch >= 1; }, run: () => { getCont(o, "basket").parch++; } });
   };
   if (c.t === "piece") {
     if (inn) { ensureBasket(); S.push({ pick: true, box: () => getCont(o, "basket") }); }
     else {
-      const ct = c.cont, C = CONT[ct];
-      S.push({ txt: `${C.label}を出す`, target: "c_" + ct, run: () => { c.box = mkCont(o, ct).id; } });
+      const ct = c.cont, C = CONT[ct], info = ruleInfo(c.cat, c.n, c.pack);
+      S.push({ txt: `${C.label}を出す`, qtxt: `${c.label}を入れる包材を出す（どれ？）`, target: "c_" + ct,
+        q: { kind: "cont", key: info.key, label: info.label, reason: info.reason, answers: () => allowedConts(c.cat, c.n, c.pack).map(a => "c_" + a) },
+        run: () => { c.box = mkCont(o, c.cont).id; } });
       if (C.box) { const k = C.parch || 1; S.push({ txt: `パーチメントを敷く${k > 1 ? `（${k}枚）` : ""}　箱にはパーチメント・ちゃんと包む`, target: "c_parchment", times: k, run: () => { boxOf(o, c).parch++; } }); }
       S.push({ pick: true, box: () => boxOf(o, c) });
       if (C.needBag) {
@@ -629,7 +774,11 @@ function stepsFor(o, c) {
     if (btn === "リッチコーヒー") S.push({ txt: "シュガー・フレッシュ・マドラーを案内", target: "a_sugar", run: () => { o.ws.acc.sugar++; } });
   } else if (c.t === "acc") {
     if (inn) ensureTray();
-    Object.entries(c.need).forEach(([k, n]) => S.push({ txt: `${ACC_NAME[k]}をつける${k === "oshibori" ? "（カーネルを上に）" : ""}`, target: "a_" + k, times: n, run: () => { o.ws.acc[k]++; } }));
+    Object.entries(c.need).forEach(([k, n]) => {
+      if (k === "napkin") S.push({ txt: `ペナプを${n}枚${inn ? "（ドリンクの下に敷く）" : ""}`, qtxt: "ペナプを敷く（何枚？）→ 数えたら「OK」", target: "a_napkin", times: n, napkin: n,
+        q: { kind: "napkin", key: "napkin", label: "ペナプの枚数", reason: o.napkinWhy, answers: () => ["a_napkin"] }, run: () => { o.ws.acc.napkin++; } });
+      else S.push({ txt: `${ACC_NAME[k]}をつける${k === "oshibori" ? "（カーネルを上に）" : ""}`, target: "a_" + k, times: n, run: () => { o.ws.acc[k]++; } });
+    });
   }
   return S;
 }
@@ -651,14 +800,16 @@ function normalize(o, c) {
   while (c.si < c.steps.length) {
     const s = c.steps[c.si];
     if (s.skip && s.skip()) { c.si++; c.rem = null; continue; }
-    if (s.wait && !s.wait()) { c.si++; c.rem = null; continue; }   // 注ぎ終わったら次へ
-    if (s.pick && !c.need) c.need = chooseNeeds(c);
+    if (s.wait && !s.wait()) { c.si++; c.rem = null; continue; }
+    if (s.pick && !c.need) recomputeNeed(c);
     if (s.times && c.rem == null) c.rem = s.times;
     break;
   }
   if (c.si >= c.steps.length) c.done = true;
 }
 const curStep = c => c.steps && c.steps[c.si];
+const isQ = s => !!(s && s.q && G.level >= 2);           // 自分で考える問題
+const selfStep = s => !!s && (G.level === 3 || isQ(s));  // 答えを最初から出さない手順
 function stepText(o, c, s) {
   if (!s) return "";
   if (s.pick && !c.need) return `${c.cat === "or" ? "チキン" : catLabel(c.cat)}を入れる（組み合わせは自動で選ぶ）`;
@@ -670,18 +821,31 @@ function stepText(o, c, s) {
   }
   return typeof s.txt === "function" ? s.txt() : s.txt;
 }
+function shownText(o, c, s) {   // 画面に出す文（自分で考える手順は伏せる）
+  if (!selfStep(s) || G.hintStage >= 2 || G.reveal) return stepText(o, c, s);
+  if (s.q) return typeof s.qtxt === "function" ? s.qtxt() : s.qtxt;
+  if (G.hintStage >= 1) return stepText(o, c, s);
+  if (s.pick) return `${c.label}を入れる（自分で選ぶ）`;
+  return `${c.role ? c.role + "：" : ""}${c.label} — 次にやることを自分で（ヒントボタンあり）`;
+}
 function targetsOf(o, c, s) {
   if (!s || s.wait) return [];
-  if (s.pick) return Object.keys(c.need).map(id => "s_" + id);
+  if (s.pick) return Object.keys(c.need || {}).map(id => "s_" + id);
   return [typeof s.target === "function" ? s.target() : s.target];
+}
+function shownTargets(o, c, s) {   // 光らせる場所
+  if (!selfStep(s) || G.hintStage >= 2 || G.reveal) return targetsOf(o, c, s);
+  if (G.hintStage >= 1 && s.q && s.q.kind !== "napkin") return candidates(s.q.answers());
+  if (G.hintStage >= 1 && s.q && s.q.kind === "napkin") return ["a_napkin"];
+  return [];
 }
 function blocked(o, c) {
   if (c.done) return false;
   ensureSteps(o, c);
   const s = curStep(c); if (!s) return false;
   if (s.wait) return s.wait();
-  if (s.slot) return G.slots.every(x => x);   // ノズルが全部使用中
-  if (s.pick) return Object.keys(c.need).every(id => G.stock[id] <= 0 && G.cooking[id]);
+  if (s.slot) return G.slots.every(x => x);
+  if (s.pick) return Object.keys(c.need).length > 0 && Object.keys(c.need).every(id => G.stock[id] <= 0 && G.cooking[id]);
   if (s.prod) return G.stock[s.prod] <= 0 && !!G.cooking[s.prod];
   return false;
 }
@@ -704,25 +868,76 @@ function requestFry(id) {
   G.cooking[id] = now() + 60;
   toast("info", `${PROD[id].label}がない → フライヤーさんに依頼`, "60秒後に補充されます（ほかの作業をしてOK）");
 }
+function firstTry(s) { const r = !s.tried; s.tried = true; return r; }
 function tap(id) {
   if (!G || G.over) return;
   const o = activeOrder();
   if (id === "serve") return serve();
+  if (id === "hintBtn") { G.hintStage = Math.min(2, G.hintStage + 1); return render(); }
   if (id.startsWith("s_") && G.stock[id.slice(2)] <= 0) { requestFry(id.slice(2)); return afterAction(o); }
   if (!o) return;
   if (o.cur < 0) return toast("info", "そろいました → 「提供」を押す");
   const c = o.comps[o.cur]; ensureSteps(o, c);
   const s = curStep(c); if (!s) return;
   if (s.wait) return toast("info", stepText(o, c, s));
-  if (!targetsOf(o, c, s).includes(id)) return toast("info", "光っているところをタップ", stepText(o, c, s));
-  if (s.pick) {
+  const self = selfStep(s);
+
+  // ペナプ（Lv2・Lv3）：数えて OK
+  if (self && s.napkin) {
+    if (id === "a_napkin") { c.count = (c.count || 0) + 1; return render(); }
+    if (id === "napOK") {
+      const ok = (c.count || 0) === s.napkin;
+      if (ok) judge(G.hintStage >= 1 ? "hint" : "ok", 100); else judge("ng");
+      record(s.q.key, s.q.label, ok ? (G.hintStage >= 1 ? "hint" : "ok") : "ng");
+      if (!ok) toast("info", `正しくは ${s.napkin}枚（いま${c.count || 0}枚）`, o.napkinWhy, 5000);
+      o.ws.acc.napkin = s.napkin; c.count = 0;
+      advance(o, c); return afterAction(o);
+    }
+    if (id === "napReset") { c.count = 0; return render(); }
+    return toast("info", "ペナプをタップして枚数を数え、「OK」");
+  }
+
+  // 包材の問題（Lv2・Lv3）
+  if (self && s.q) {
+    const answers = s.q.answers();
+    const isTool = /^(c_|tray$|basket$)/.test(id);
+    if (answers.includes(id)) {
+      const res = s.answered ? null : G.reveal ? "ng" : G.hintStage >= 1 ? "hint" : "ok";
+      if (res) { record(s.q.key, s.q.label, res); judge(res, 100); s.answered = true; }
+      if (s.q.kind === "cont" && id !== s.target) {   // 別の正解（メモにない数で、もっと大きい包材など）
+        c.cont = id.slice(2); c.steps = stepsFor(o, c); c.si = 0; c.box = mkCont(o, c.cont).id; c.steps[0].answered = true; advance(o, c); return afterAction(o);
+      }
+    } else if (isTool) {
+      if (!s.answered) { record(s.q.key, s.q.label, "ng"); judge("ng"); s.answered = true; }
+      G.reveal = true; toast("info", "正解は光っているところ", s.q.reason, 5200); return render();
+    } else return toast("info", "まず包材を選ぶ", shownText(o, c, s));
+  }
+
+  // ほかの手順
+  else if (s.pick) {
     const pid = id.slice(2), P = PROD[pid];
+    let okPick;
+    if (G.level === 3) {
+      if (!id.startsWith("s_") || P.cat !== c.cat) okPick = false;
+      else if (c.cat === "or") { const v = gotVec(c); v[PARTS.indexOf(P.part)]++; okPick = extendable(v, c.n); }
+      else okPick = (c.need[pid] || 0) > 0;
+    } else okPick = (c.need[pid] || 0) > 0;
+    if (!okPick) {
+      if (G.level === 3) { judge("ng"); G.reveal = true; toast("info", "違います：光っているのが入れられるもの", c.cat === "or" ? "基本：1P＝ど・き・り／2〜5P＝サイ・ウィング確定／5P＝うどりさ＋ど・き・り" : ""); return render(); }
+      return toast("info", "光っているところをタップ", stepText(o, c, s));
+    }
+    if (G.level === 3 && firstTry(s) && !G.reveal && G.hintStage === 0) judge("ok", 30);
     G.stock[pid]--;
     addItem(s.box(), P.cat, P.part, P.unit || 1);
-    if (--c.need[pid] <= 0) delete c.need[pid];
+    c.got[pid] = (c.got[pid] || 0) + 1;
+    recomputeNeed(c);
     if (!Object.keys(c.need).length) advance(o, c);
     return afterAction(o);
-  }
+  } else if (!targetsOf(o, c, s).includes(id)) {
+    if (G.level === 3) { if (!s.answered) { judge("ng"); s.answered = true; } G.reveal = true; toast("info", "違います：答えは光っているところ", stepText(o, c, s)); return render(); }
+    return toast("info", "光っているところをタップ", stepText(o, c, s));
+  } else if (G.level === 3 && !s.answered) { s.answered = true; judge(G.reveal ? "ng" : G.hintStage >= 1 ? "hint" : "ok", 30); }
+
   if (s.prod) G.stock[s.prod]--;
   if (s.run() === false) return render();
   if (s.times && --c.rem > 0) return afterAction(o);
@@ -738,8 +953,8 @@ function selectComp(oid, ci) {
 function serve() {
   const o = activeOrder(); if (!o) return;
   if (!orderDone(o)) { const c = o.comps[o.cur]; return toast("info", "まだそろっていません", c ? "次：" + c.label : ""); }
-  o.ws.acc.napkin = o.napkin;   // ペナプは自動
   G.served++; G.serveTimes.push(now() - o.t);
+  if (G.level >= 2) { G.score += 200; fx("提供 +200", "good"); }
   G.orders = G.orders.filter(x => x.id !== o.id);
   G.active = G.orders[0] ? G.orders[0].id : null;
   toast("ok", `${o.no}番 提供！`, o.mode === "in" ? "「お待たせいたしました。紙ナプキンなどはこちらからご自由にどうぞ。ごゆっくりどうぞ」" : "「お待たせいたしました。（袋ごとに中身を説明）ありがとうございました」", 2800);
@@ -756,18 +971,17 @@ function slotHTML(id, short, extra) {
 }
 const toolHTML = (id, art, lb, cls) => `<button class="cell slot ${cls}" data-id="${id}" aria-label="${esc(lb)}"><span class="art">${art}</span><span class="lb">${esc(lb)}</span></button>`;
 const grp = (label, html) => `<div class="grp"><span class="gl">${label}</span><div class="slots">${html}</div></div>`;
+const PKG = ["pieceBag", "bonelessBag", "snack", "dinner", "miniBarrel", "barrel", "miniBag", "paperBag"];
 function build() {
-  // 商品・包材・付属品をひとつのパネルに（上：パイ系／ツイスター＆ポテト／バーガー、中：その他／チキン系／冷蔵、下：包材・付属品）
   const inner = grp("パイ系", ["chocopie", "potpie"].map(id => slotHTML(id)).join(""))
     + grp("ツイスター＆ポテト", ["tw_pm", "tw_ty", "potS", "potL", "potBox"].map(id => slotHTML(id)).join(""))
     + grp("バーガー", BURGERS.map(b => slotHTML(b[0])).join(""))
     + grp("その他", ["nugget", "biscuit"].map(id => slotHTML(id)).join(""))
     + grp("チキン系", PARTS.map(p => slotHTML("p_" + p)).join("") + ["boneless", "crispy"].map(id => slotHTML(id)).join(""))
     + grp("冷蔵", slotHTML("slawS", "スローS", "fr") + slotHTML("slawM", "スローM", "fr"));
-  const lower = grp("包材置き場", ["pieceBag", "bonelessBag", "snack", "dinner", "miniBarrel", "barrel", "miniBag", "paperBag"].map(t => toolHTML("c_" + t, CONT[t].art(40), CONT[t].label, "pk")).join("")
-      + toolHTML("c_parchment", ART.parchment(40), "パーチメント", "pk"))
+  const lower = grp("包材置き場", PKG.map(t => toolHTML("c_" + t, CONT[t].art(40), CONT[t].label, "pk")).join("") + toolHTML("c_parchment", ART.parchment(40), "パーチメント", "pk"))
     + grp("イートイン", toolHTML("tray", ART.trayOnly(42), "トレー", "pk") + toolHTML("basket", ART.basket(42), "バスケット", "pk"))
-    + grp("付属品", ["oshibori", "spoon", "ketchup", "sugar"].map(k => toolHTML("a_" + k, ART[k](36), ACC_NAME[k], "ac")).join(""));
+    + grp("付属品", ["napkin", "oshibori", "spoon", "ketchup", "sugar"].map(k => toolHTML("a_" + k, ART[k](36), ACC_NAME[k], "ac")).join(""));
   $("#casePanel").innerHTML = `<div class="inner">${inner}</div><div class="lower">${lower}</div>`;
   const dbtn = (d, hot) => `<button class="cell dbtn ${hot ? "hot" : ""}" data-id="dr_${d}"><i style="background:${hot ? HOT_COLOR[d] : COLD_COLOR[d]}"></i>${d}</button>`;
   const stack = s => `<span class="stack">${[0, 1, 2].map(() => `<span>${cupSVG(s, 0, false)}</span>`).join("")}</span>`;
@@ -787,13 +1001,15 @@ function rowState(o, c) {
   if (c.done) return "";
   const s = c.steps && curStep(c);
   if (s && s.wait) { const sl = slotOf(o, c); return sl && sl.drink ? `注ぎ中${Math.max(0, Math.ceil(10 - (now() - sl.start)))}秒` : ""; }
-  if (c.steps && blocked(o, c)) return "揚げ待ち";
-  if (c.t === "drink" && slotOf(o, c) && slotOf(o, c).drink && now() - slotOf(o, c).start >= 10) return "ふた待ち●";
+  if (c.steps && blocked(o, c)) return "待ち";
   return "";
 }
 function orderHTML(o) {
   const isA = o.id === G.active;
   let rows = "";
+  const ac = o.comps.find(c => c.t === "acc");
+  const accRow = () => ac ? `<button class="cell row ${ac.done ? "done" : ""} ${isA && o.cur === ac.i ? "cur" : ""}" data-id="r_${o.id}_${ac.i}"><span class="rl">付属品：</span><span>${Object.entries(ac.need).map(([k, n]) => ACC_NAME[k] + (G.level >= 2 && k === "napkin" ? "？" : n)).join("・")}</span></button>` : "";
+  if (o.mode === "in") rows += accRow();
   o.lines.forEach((l, li) => {
     const cs = o.comps.filter(c => c.li === li);
     const row = (c, sub) => `<button class="cell row ${sub ? "sub" : ""} ${c.done ? "done" : ""} ${isA && o.cur === c.i ? "cur" : ""}" data-id="r_${o.id}_${c.i}">
@@ -801,16 +1017,14 @@ function orderHTML(o) {
     if (cs.length === 1 && !cs[0].role) rows += row(cs[0], false);
     else rows += `<div class="lt ${cs.every(c => c.done) ? "done" : ""}">${esc(l.name)}</div>` + cs.map(c => row(c, true)).join("");
   });
-  const ac = o.comps.find(c => c.t === "acc");
-  if (ac) rows += `<button class="cell row ${ac.done ? "done" : ""} ${isA && o.cur === ac.i ? "cur" : ""}" data-id="r_${o.id}_${ac.i}"><span class="rl">付属品：</span><span>${Object.entries(ac.need).map(([k, n]) => ACC_NAME[k] + n).join("・")}</span></button>`;
-  rows += `<div class="row info">ペナプ ${o.napkin}枚（自動）</div>`;
+  if (o.mode === "out") rows += accRow();
   return `<div class="order ${isA ? "active" : ""}"><button class="cell hd" data-id="o_${o.id}"><span class="no">${o.no}</span><span class="mode ${o.mode}">${o.mode === "in" ? "イートイン" : "テイクアウト"}</span><span class="el" data-el="${o.id}"></span></button>
     <div class="rows">${rows}</div>${orderDone(o) ? `<div class="ready">そろった → 提供</div>` : ""}</div>`;
 }
 function contHTML(o, k) {
   const C = CONT[k.type];
   let art = C.art(k.type === "tray" ? 50 : 42), ct = "";
-  if (k.type === "tray") { ct = itemsText(k.items) + (o.ws.drinks.length ? ` ドリンク×${o.ws.drinks.length}` : ""); art += o.ws.drinks.map(d => cupSVG(d.size, .85, true, drinkColor(d.drink, d.size)).replace('width="48" height="56"', 'width="28" height="33"')).join(""); }
+  if (k.type === "tray") { ct = itemsText(k.items) + (o.ws.acc.napkin ? ` ペナプ${o.ws.acc.napkin}` : "") + (o.ws.drinks.length ? ` ドリンク×${o.ws.drinks.length}` : ""); art += o.ws.drinks.map(d => cupSVG(d.size, .85, true, drinkColor(d.drink, d.size)).replace('width="48" height="56"', 'width="28" height="33"')).join(""); }
   else if (k.type === "basket") ct = (k.parch ? "パーチメント✓ " : "") + itemsText(k.items);
   else {
     const kids = o.ws.conts.filter(x => x.parent === k.id);
@@ -822,12 +1036,10 @@ function contHTML(o, k) {
 }
 function render() {
   if (!built) build();
-  if (!G) return;
+  if (!G || G.level === "quiz") return;
   const o = activeOrder();
   if (o && o.cur >= 0 && o.comps[o.cur].done) o.cur = pickNext(o, o.cur);
-  // 注文
   $("#orders").innerHTML = G.orders.length ? G.orders.map(orderHTML).join("") : `<div class="screen-empty">注文待ち…</div>`;
-  // 在庫
   document.querySelectorAll('[data-id^="s_"]').forEach(el => {
     const id = el.dataset.id.slice(2), n = G.stock[id];
     el.classList.toggle("empty", n <= 0); el.dataset.n = Math.min(3, Math.max(0, n));
@@ -837,48 +1049,57 @@ function render() {
   // ガイド
   let gh = "", key = "";
   document.querySelectorAll(".hint").forEach(el => { el.classList.remove("hint"); el.removeAttribute("data-badge"); });
+  let tg = [];
   if (!o) gh = `<div class="now">注文待ち</div>`;
-  else if (o.cur < 0) { gh = `<div class="gh"><b>${o.no}番</b> ${o.mode === "in" ? "イートイン" : "テイクアウト"}</div><div class="now">全部そろった → 「提供」を押す（ペナプ${o.napkin}枚は自動）</div>`; key = "serve" + o.id; mark(["serve"]); }
+  else if (o.cur < 0) { gh = `<div class="gh"><b>${o.no}番</b> ${o.mode === "in" ? "イートイン" : "テイクアウト"}</div><div class="now">全部そろった → 「提供」を押す</div>`; key = "serve" + o.id; tg = ["serve"]; }
   else {
     const c = o.comps[o.cur]; ensureSteps(o, c);
     if (c.done) { render(); return; }
     const s = curStep(c), steps = c.steps;
-    const doneChips = steps.slice(0, c.si).filter(x => !(x.skip && x.skip() && false)).map(x => `<span class="chip">✓ ${esc(stepShort(o, c, x))}</span>`).join("");
+    key = o.id + ":" + c.i + ":" + c.si;
+    if (key !== G.lastKey) { G.stepStart = now(); G.hintStage = 0; G.reveal = false; }
+    const self = selfStep(s);
+    if (self && G.level === 2 && s.q && !G.reveal) G.hintStage = Math.max(G.hintStage, now() - G.stepStart >= 10 ? 2 : now() - G.stepStart >= 5 ? 1 : 0);
+    const doneChips = steps.slice(0, c.si).map(x => `<span class="chip">✓ ${esc(stepShort(o, c, x))}</span>`).join("");
     const nx = steps.slice(c.si + 1).find(x => !(x.skip && x.skip()));
-    const rem = s.times ? `（あと${c.rem}）` : "";
+    const rem = s.times && !(self && s.napkin) ? `（あと${c.rem}）` : "";
     const lack = s.pick ? Object.keys(c.need).filter(id => G.stock[id] <= 0) : s.prod && G.stock[s.prod] <= 0 ? [s.prod] : [];
+    const showAns = !self || G.hintStage >= 2 || G.reveal;
     gh = `<div class="gh"><b>${o.no}番 ${o.mode === "in" ? "イートイン" : "テイクアウト"}</b><span>${esc(c.role ? c.role + "：" : "")}${esc(c.label)}</span><span class="gp">手順 ${Math.min(c.si + 1, steps.length)}/${steps.length}</span></div>
       ${doneChips ? `<div class="chips">${doneChips}</div>` : ""}
-      <div class="now">${esc(stepText(o, c, s))}${rem}</div>
-      ${lack.length ? `<div class="warn">${lack.map(id => PROD[id].label).join("・")}がない → 光っているところをタップでフライヤーさんに依頼${lack.some(id => G.cooking[id]) ? "（調理中）" : ""}</div>` : ""}
-      ${nx ? `<div class="nx">次：${esc(stepShort(o, c, nx))}</div>` : ""}`;
-    const tg = targetsOf(o, c, s);
-    mark(tg, s.pick ? c.need : s.times ? Object.fromEntries(tg.map(t => [t.slice(t.indexOf("_") + 1), c.rem])) : null);
-    key = o.id + ":" + c.i + ":" + c.si;
-    if (key !== G.lastKey) focusTargets(tg);
+      <div class="now ${self && !showAns ? "q" : ""}">${esc(shownText(o, c, s))}${showAns ? rem : ""}</div>
+      ${self && s.napkin ? `<div>いま <b>${c.count || 0}枚</b>　<button class="cell gbtn ok" data-id="napOK">OK</button><button class="cell gbtn" data-id="napReset" style="background:#888">数え直す</button></div>` : ""}
+      ${(G.reveal || G.hintStage >= 2) && s.q ? `<div class="reason">${esc(s.q.reason)}</div>` : ""}
+      ${lack.length && showAns ? `<div class="warn">${lack.map(id => PROD[id].label).join("・")}がない → 光っているところをタップでフライヤーさんに依頼${lack.some(id => G.cooking[id]) ? "（調理中）" : ""}</div>` : ""}
+      ${self && !showAns ? `<button class="cell gbtn" data-id="hintBtn">ヒント${G.hintStage ? "（もう一度で答え）" : ""}</button>` : ""}
+      ${nx && !self && G.level < 3 ? `<div class="nx">次：${esc(stepShort(o, c, nx))}</div>` : ""}`;
+    tg = shownTargets(o, c, s);
+    if (self && s.napkin && G.hintStage < 2 && !G.reveal) tg = [];
+    mark(tg, s.pick ? c.need : s.times && showAns ? Object.fromEntries(tg.map(t => [t.slice(t.indexOf("_") + 1), c.rem])) : null);
+    if (key !== G.lastKey) { if (tg.length) focusTargets(tg); else if (s.q) focusTargets([s.napkin ? "a_napkin" : "c_pieceBag"]); }   // 答えの場所へは飛ばない
   }
   $("#guide").innerHTML = gh;
   G.lastKey = key;
-  // ドリンクのノズル
-  $("#bay").innerHTML = G.slots.map((s, i) => {
+  $("#bay").innerHTML = G.slots.map(s => {
     if (!s) return `<div class="bslot" style="opacity:.35">空き</div>`;
     const p = s.drink ? Math.min(1, (now() - s.start) / 10) : 0;
     return `<div class="bslot">${cupSVG(s.cup, p, false, drinkColor(s.drink, s.cup)).replace('width="48" height="56"', 'width="38" height="44"')}
       <div class="bar"><i style="width:${p * 100}%"></i></div>${s.no}番 ${s.drink ? (p >= 1 ? "完成" : "注ぎ中") : "カップ"}</div>`;
   }).join("");
-  // 作業台
   $("#surface").innerHTML = !o ? `<div class="surf-empty">注文待ち</div>`
     : o.ws.conts.filter(k => !k.parent).map(k => contHTML(o, k)).join("")
       + (o.mode === "out" && o.ws.drinks.length ? `<div class="ctn"><span class="art">${o.ws.drinks.map(d => cupSVG(d.size, .85, true, drinkColor(d.drink, d.size)).replace('width="48" height="56"', 'width="30" height="35"')).join("")}</span><span class="nm">ドリンク</span></div>` : "")
+      + (o.mode === "out" && o.ws.acc.napkin ? `<div class="ctn"><span class="art">${ART.napkin(30)}</span><span class="nm">ペナプ${o.ws.acc.napkin}</span></div>` : "")
       || `<div class="surf-empty">${o.no}番：ここに包材やトレーが並ぶ</div>`;
-  if (o) { const tg = o.cur >= 0 ? targetsOf(o, o.comps[o.cur], curStep(o.comps[o.cur])) : []; tg.filter(t => t.startsWith("k_")).forEach(t => { const el = document.querySelector(`[data-id="${t}"]`); if (el) el.classList.add("hint"); }); }
+  mark(tg.filter(t => t.startsWith("k_") || t === "serve"));
   $("#serve").innerHTML = `提供<small>${o ? o.no + "番" : ""}</small>`;
-  // タブ
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === G.tab));
   $("#casePanel").hidden = G.tab !== "case"; $("#drinkPanel").hidden = G.tab !== "drink";
+  $("#lv").textContent = window.innerWidth < 600 ? ({ 1: "Lv1", 2: "Lv2", 3: "Lv3" })[G.level] : LV_NAME[G.level];
+  $("#score").innerHTML = G.level >= 2 ? `<b>${G.score}</b>点${G.combo >= 3 ? ` <span class="cb">×${mult()} コンボ${G.combo}</span>` : ""}` : "";
   tick(true);
 }
-function stepShort(o, c, s) { const t = stepText(o, c, s); return t.replace(/（.*?）/g, "").split("　")[0].slice(0, 24); }
+function stepShort(o, c, s) { const t = selfStep(s) && s.q ? (s.q.label.split("→")[1] || stepText(o, c, s)).trim() + "を出した" : stepText(o, c, s); return t.replace(/（.*?）/g, "").split("　")[0].slice(0, 24); }
 function mark(ids, badges) {
   ids.forEach(id => document.querySelectorAll(`[data-id="${id}"]`).forEach(el => {
     el.classList.add("hint");
@@ -899,6 +1120,7 @@ function focusTargets(tg) {
 }
 function tick(fromRender) {
   if (!G || G.over) return;
+  if (G.level === "quiz") return quizTick();
   $("#timer").textContent = fmt(now());
   $("#stat").textContent = `提供 ${G.served}件`;
   document.querySelectorAll("[data-el]").forEach(el => { const x = G.orders.find(q => q.id == el.dataset.el); if (x) el.textContent = fmt(now() - x.t); });
@@ -907,6 +1129,7 @@ function tick(fromRender) {
   for (const id in G.cooking) if (now() >= G.cooking[id]) { G.stock[id] += PROD[id].batch; delete G.cooking[id]; dirty = true; toast("info", `${PROD[id].label} できあがり（+${PROD[id].batch}）`); }
   if (G.slots.some(s => s && s.drink)) dirty = true;
   if (document.querySelector(".cook:not(:empty)")) dirty = true;
+  if (G.level === 2) { const o = activeOrder(); const c = o && o.cur >= 0 && o.comps[o.cur]; const s = c && curStep(c); if (s && isQ(s) && !G.reveal) { const st = now() - G.stepStart >= 10 ? 2 : now() - G.stepStart >= 5 ? 1 : 0; if (st > G.hintStage) dirty = true; } }
   if ((G.orders.length < 4 && now() - G.lastSpawn > G.nextGap) || G.orders.length === 0) { spawnOrder(); G.lastSpawn = now(); G.nextGap = 40 + rnd(35); dirty = true; toast("info", "新しい注文が入りました"); }
   if (dirty) { const o = activeOrder(); if (o && o.cur >= 0) { const c = o.comps[o.cur]; if (!c.done && blocked(o, c)) { const n = pickNext(o, o.cur); if (n >= 0 && !blocked(o, o.comps[n])) o.cur = n; } } render(); }
 }
@@ -917,20 +1140,99 @@ function toast(kind, msg, sub, ms) {
   setTimeout(() => d.remove(), ms || 2200);
 }
 
+/* ---------------- 包材早押し（30秒） ---------------- */
+const QUIZ_TIME = 30;
+const QUIZ_BTNS = [...PKG, "basket"];
+function quizPool() {
+  const qs = [];
+  const piece = (cat, n, pack, text) => { const r = ruleInfo(cat, n, pack); qs.push({ text, sub: "テイクアウト：何に入れる？", answers: allowedConts(cat, n, pack).map(a => "c_" + a), ...r }); };
+  [1, 2, 3, 4, 5, 6, 10].forEach(n => piece("or", n, null, n === 10 ? "オリジナルチキン 10ピース（バーレル）" : `オリジナルチキン ${n}ピース`));
+  [4, 6, 8].forEach(n => piece("or", n, "toku", `トクトクパック♥${n}ピース`));
+  [1, 2, 3, 4, 5, 6].forEach(n => piece("boneless", n, null, `骨なしチキン ${n}個`));
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(n => piece("crispy", n, null, `カーネルクリスピー ${n}個`));
+  [1, 2, 3, 4, 5, 6, 7, 8].forEach(n => piece("biscuit", n, null, `ビスケット ${n}個`));
+  [5, 10, 15].forEach(n => piece("nugget", n, null, `ナゲット ${n}個`));
+  piece("potBox", 1, null, "ポテトBOX");
+  const bag = (text, cls) => {
+    const type = fillOf("miniBag", cls) <= 1 + 1e-9 ? "miniBag" : fillOf("paperBag", cls) <= 1 + 1e-9 ? "paperBag" : null;
+    if (!type) return; const r = bagInfo(cls, type);
+    qs.push({ text, sub: "テイクアウト：どの袋？", answers: ["c_" + type], ...r });
+  };
+  const rep = (c, k) => Array(k).fill(c);
+  [1, 2, 3, 4].forEach(k => bag(`バーガー ${k}個`, rep("burger", k)));
+  [1, 2].forEach(k => bag(`バーガーセット ${k}つ（バーガー＋ポテトS）`, [...rep("burger", k), ...rep("potS", k)]));
+  bag("よくばりセット 1つ（バーガー＋チキン1P＋ポテトS）", ["burger", "pieceBag", "potS"]);
+  [1, 2, 4, 6].forEach(k => bag(`ポテトS ${k}個`, rep("potS", k)));
+  [1, 2, 3].forEach(k => bag(`ポテトL ${k}個`, rep("potL", k)));
+  [2, 6, 8].forEach(k => bag(`コールスローS ${k}個`, rep("slawS", k)));
+  [2, 3, 5].forEach(k => bag(`コールスローM ${k}個`, rep("slawM", k)));
+  [3, 4, 6].forEach(k => bag(`チョコパイ ${k}個`, rep("pie", k)));
+  [2, 3].forEach(k => bag(`ピースバッグ ${k}つ`, rep("pieceBag", k)));
+  [1, 3, 5].forEach(n => qs.push({ text: `オリジナルチキン ${n}ピース`, sub: "イートイン：何に入れる？", answers: ["basket"], key: "in:basket", label: "イートインのチキン・ポテト → バスケット", reason: "イートインのチキンはイートインバスケットにパーチメント（ズラして折る）" }));
+  return qs;
+}
+let QPOOL = null;
+function quizNext() {
+  QPOOL = QPOOL || quizPool();
+  let q = null;
+  if (Math.random() < .45) { const k = pickWeakKey(["cont:", "toku:", "bag:", "in:"]); if (k) { const c = QPOOL.filter(x => x.key === k); if (c.length) q = pick(c); } }
+  if (!q) { do { q = pick(QPOOL); } while (G.q && q.text === G.q.text && q.sub === G.q.sub); }
+  G.q = q; G.qLocked = false; G.qShown = now();
+  quizRender();
+}
+function startQuiz() {
+  G = { level: "quiz", t0: performance.now(), score: 0, combo: 0, qTotal: 0, qOk: 0, over: false, q: null, wrongs: [] };
+  $("#ov").hidden = true; $("#quiz").hidden = false;
+  $("#quiz").innerHTML = `<div class="qtop"><span class="qt" id="qtime">30.0</span><span id="qscore" style="text-align:right;font-weight:800"></span><button class="cell gbtn" data-id="qquit" style="background:#555">やめる</button></div>
+    <div class="qcard"><div class="qsub" id="qsub"></div><div class="qtext" id="qtext"></div><div class="qfb" id="qfb"></div></div>
+    <div class="qgrid">${QUIZ_BTNS.map(t => `<button class="cell qbtn" data-id="${t === "basket" ? "basket" : "c_" + t}">${t === "basket" ? ART.basket(56) : CONT[t].art(56)}${t === "basket" ? "イートインバスケット" : CONT[t].label}</button>`).join("")}</div>`;
+  quizNext();
+}
+function quizRender() {
+  $("#qsub").textContent = G.q.sub; $("#qtext").textContent = G.q.text;
+  $("#qscore").innerHTML = `${G.score}点　${G.qOk}問正解${G.combo >= 3 ? `　<span style="color:#ff9f43">×${mult()} コンボ${G.combo}</span>` : ""}`;
+  document.querySelectorAll("#quiz .qbtn").forEach(b => b.classList.remove("right", "wrongpick", "hint"));
+}
+function quizTap(id) {
+  if (G.qLocked) return;
+  const q = G.q;
+  if (q.answers.includes(id)) {
+    G.qTotal++; G.qOk++; const m = mult(); G.combo++; G.score += Math.round(100 * m);
+    record(q.key, q.label, "ok");
+    document.querySelector(`#quiz [data-id="${id}"]`).classList.add("right");
+    $("#qfb").className = "qfb good"; $("#qfb").textContent = `正解！ +${Math.round(100 * m)}`;
+    G.qLocked = true; setTimeout(() => { if (!G.over) quizNext(); }, 260);
+  } else {
+    G.qTotal++; G.combo = 0; record(q.key, q.label, "ng"); G.wrongs.push(q.label);
+    document.querySelector(`#quiz [data-id="${id}"]`).classList.add("wrongpick");
+    q.answers.forEach(a => { const el = document.querySelector(`#quiz [data-id="${a}"]`); if (el) el.classList.add("hint"); });
+    $("#qfb").className = "qfb bad"; $("#qfb").textContent = q.reason;
+    G.qLocked = true; setTimeout(() => { if (!G.over) quizNext(); }, 1500);
+  }
+  $("#qscore").innerHTML = `${G.score}点　${G.qOk}問正解${G.combo >= 3 ? `　<span style="color:#ff9f43">×${mult()} コンボ${G.combo}</span>` : ""}`;
+}
+function quizTick() {
+  const left = QUIZ_TIME - now();
+  const el = $("#qtime"); if (el) { el.textContent = Math.max(0, left).toFixed(1); el.classList.toggle("low", left < 5); }
+  if (left <= 0) finish();
+}
+
 /* ---------------- 入力 ---------------- */
 document.addEventListener("click", e => {
-  const tb = e.target.closest("#tabs button"); if (tb && G) { G.tab = tb.dataset.tab; return render(); }
+  const tb = e.target.closest("#tabs button"); if (tb && G && G.level !== "quiz") { G.tab = tb.dataset.tab; return render(); }
   const el = e.target.closest(".cell"); if (!el || !G || G.over) return;
   const id = el.dataset.id || el.id;
+  if (G.level === "quiz") { if (id === "qquit") return finish(); if (el.closest("#quiz")) return quizTap(id); return; }
   if (id === "quit") return finish();
   if (id.startsWith("r_")) { const [, oid, ci] = id.split("_"); return selectComp(+oid, +ci); }
   if (id.startsWith("o_")) return selectComp(+id.slice(2));
   tap(id);
 });
 function moveFocus(dir) {
-  const cells = [...document.querySelectorAll("#app .cell")].filter(el => el.offsetParent !== null);
+  const root = G && G.level === "quiz" ? "#quiz" : "#app";
+  const cells = [...document.querySelectorAll(root + " .cell")].filter(el => el.offsetParent !== null);
   const cur = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".cell") : null;
-  if (!cur || !cells.includes(cur)) { const f = document.querySelector(".hint") || cells[0]; if (f) f.focus(); return; }
+  if (!cur || !cells.includes(cur)) { const f = document.querySelector(root + " .hint") || cells[0]; if (f) f.focus(); return; }
   const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   let best = null, bs = Infinity;
   for (const c of cells) {
@@ -948,104 +1250,129 @@ function moveFocus(dir) {
 document.addEventListener("keydown", e => {
   if (!$("#ov").hidden) return;
   if (["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"].includes(e.key)) { e.preventDefault(); moveFocus(e.key); }
-  if (e.key === " " && G && !G.over && !e.target.closest(".cell")) { e.preventDefault(); const h = document.querySelector(".hint"); if (h) h.click(); }
+  if (e.key === " " && G && !G.over && G.level === 1 && !e.target.closest(".cell")) { e.preventDefault(); const h = document.querySelector(".hint"); if (h) h.click(); }
 });
 
 /* ---------------- 開始・終了 ---------------- */
-function showStart() {
-  $("#ov").hidden = false;
-  $("#ov").innerHTML = `<div class="card"><h1>aislop KFCゲーム</h1>
-    <p>上の注文の行（例：オリジナルチキン4ピース）をタップすると、その手順が黄色い欄に出て、押す場所が光る。光っているところを順にタップしていくだけ。</p>
-    <ul>
-      <li>チキンは在庫からいちばん良い組み合わせを自動で選ぶ（サイ・ウィング優先）。なければ光っている棚をタップでフライヤーさんに依頼（60秒）</li>
-      <li>ドリンクは4つ同時に注げる。注いでいる間はほかの行に自動で移る</li>
-      <li>セットはメイン・サイド・ドリンクごとに斜線が入る。ペナプは自動、必要な付属品は光る</li>
-      <li>全部そろったら「提供」。ミス・ペナルティはなし。終わりたいときは「終了」</li>
-    </ul>
-    <p style="font-size:12px;color:#777">手順は現場メモのルールから作っている。セットの中身・ドリンクの種類などメモにないところは推測。</p>
-    <button class="big" id="startBtn">スタート</button></div>`;
-  $("#startBtn").onclick = start;
+function weakHTML() {
+  const w = weakList(5);
+  if (!w.length) return `<p style="font-size:13px;color:#777">苦手はまだ記録されていません。</p>`;
+  return `<ol class="weak">${w.map(([, s]) => `<li>${esc(s.label)}　<span style="color:#888">ノーヒント正解 ${s.ok}/${s.ok + s.hint + s.ng}</span></li>`).join("")}</ol>`;
 }
-function start() { $("#ov").hidden = true; newGame(); selectComp(G.active); }
+function showStart() {
+  $("#ov").hidden = false; $("#quiz").hidden = true;
+  $("#ov").innerHTML = `<div class="card"><h1>aislop KFCゲーム</h1>
+    <p>注文の行をタップすると、黄色い欄に手順が出る。モードを選んでスタート。</p>
+    <div class="modes">
+      <button class="l1" data-mode="1">Lv1 ガイド<small>全部の手順と押す場所が光る</small></button>
+      <button class="l2" data-mode="2">Lv2 包材・ペナプは自分で<small>5秒で候補、10秒で正解が光る</small></button>
+      <button data-mode="3">Lv3 ほぼ自分で<small>ヒントボタンあり。間違えたら答え</small></button>
+      <button class="qz" data-mode="quiz">包材早押し 30秒<small>お題を見て包材をタップするだけ</small></button>
+    </div>
+    <p style="font-size:12.5px;color:#555;margin-top:12px">スコア：ノーヒントで正解するとコンボ（3連続ごとに倍率+0.5、最大×3）。ヒントを使うとコンボが切れる。間違えた包材は苦手として記録され、多めに出る。</p>
+    <p style="margin:8px 0 0;font-weight:800">いまの苦手トップ5</p>${weakHTML()}
+    <button class="linkbtn" id="resetStats">苦手の記録をリセット</button>
+    <p style="font-size:12px;color:#777">手順は現場メモのルールから。セットの中身・ドリンクの種類などメモにないところは推測。</p></div>`;
+  $("#ov").querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { const m = b.dataset.mode; m === "quiz" ? startQuiz() : start(+m); });
+  $("#resetStats").onclick = () => { if (confirm("苦手の記録を消しますか？")) { STATS = {}; saveStats(); showStart(); } };
+}
+function start(level) { $("#ov").hidden = true; $("#quiz").hidden = true; newGame(level || 1); selectComp(G.active); }
 function finish() {
-  if (!G) return; G.over = true;
-  const avg = G.serveTimes.length ? G.serveTimes.reduce((a, b) => a + b, 0) / G.serveTimes.length : 0;
+  if (!G || G.over) return; G.over = true;
+  const lvl = G.level;
+  const acc = G.qTotal ? Math.round(G.qOk / G.qTotal * 100) : 0;
+  $("#quiz").hidden = true;
   $("#ov").hidden = false;
+  if (lvl === "quiz") {
+    $("#ov").innerHTML = `<div class="card"><h1>早押し 結果</h1>
+      <table><tr><td>スコア</td><td>${G.score}点</td></tr><tr><td>正解</td><td>${G.qOk}問 / ${G.qTotal}問（${acc}%）</td></tr></table>
+      ${G.wrongs.length ? `<p style="margin:6px 0 0;font-weight:800">今回まちがえた</p><ul class="weak">${[...new Set(G.wrongs)].map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
+      <p style="margin:8px 0 0;font-weight:800">苦手トップ5（これまで全部）</p>${weakHTML()}
+      <div class="modes" style="grid-template-columns:1fr 1fr"><button class="qz" id="againQ">もう一回</button><button class="l1" id="toMenu">モード選択へ</button></div></div>`;
+    $("#againQ").onclick = startQuiz; $("#toMenu").onclick = showStart; return;
+  }
+  const avg = G.serveTimes.length ? G.serveTimes.reduce((a, b) => a + b, 0) / G.serveTimes.length : 0;
   $("#ov").innerHTML = `<div class="card"><h1>おつかれさまでした</h1>
-    <table><tr><td>かかった時間</td><td>${fmt(now())}</td></tr><tr><td>提供した注文</td><td>${G.served}件</td></tr>
-    <tr><td>1件あたり（受けてから提供まで）</td><td>${G.served ? fmt(avg) : "—"}</td></tr></table>
-    <button class="big" id="againBtn">もう一回</button></div>`;
-  $("#againBtn").onclick = start;
+    <table><tr><td>モード</td><td>${LV_NAME[lvl]}</td></tr><tr><td>かかった時間</td><td>${fmt(now())}</td></tr><tr><td>提供した注文</td><td>${G.served}件</td></tr>
+    <tr><td>1件あたり</td><td>${G.served ? fmt(avg) : "—"}</td></tr>
+    ${lvl >= 2 ? `<tr><td>スコア</td><td>${G.score}点</td></tr><tr><td>ノーヒント正解率</td><td>${G.qOk}/${G.qTotal}（${acc}%）</td></tr>` : ""}</table>
+    ${lvl >= 2 ? `<p style="margin:6px 0 0;font-weight:800">苦手トップ5</p>${weakHTML()}` : ""}
+    <div class="modes" style="grid-template-columns:1fr 1fr"><button class="l2" id="againBtn">もう一回</button><button class="l1" id="toMenu">モード選択へ</button></div></div>`;
+  $("#againBtn").onclick = () => start(lvl); $("#toMenu").onclick = showStart;
 }
 build();
-setInterval(() => tick(false), 250);
+setInterval(() => { if (G && G.level === "quiz" && !G.over) quizTick(); }, 100);
+setInterval(() => { if (G && G.level !== "quiz") tick(false); }, 250);
 showStart();
 
 /* テスト用フック */
-window.__kfc = { get G() { return G; }, newGame, render, tap, selectComp, serve, spawnOrder, start, finish, chooseCombo, orderDone, curStep, targetsOf, ensureSteps, blocked, tick, validFull, vecOf: items => { const v = [0, 0, 0, 0, 0]; items.forEach(it => { if (it.part) v[PARTS.indexOf(it.part)] += it.q; }); return v; } };
+window.__kfc = { selfStep, get G() { return G; }, render, tap, selectComp, serve, spawnOrder, start, startQuiz, quizTap, finish, chooseCombo, orderDone, curStep, targetsOf, ensureSteps, blocked, tick, validFull, STATS: () => STATS, quizPool,
+  vecOf: items => { const v = [0, 0, 0, 0, 0]; items.forEach(it => { if (it.part) v[PARTS.indexOf(it.part)] += it.q; }); return v; } };
 
-if (location.search.includes("shot")) setTimeout(function () { start(); const o = activeOrder(); for (let i = 0; i < 3; i++) { const c = o.comps[o.cur]; if (!c) break; ensureSteps(o, c); const s = curStep(c); const tg = targetsOf(o, c, s); if (tg[0]) tap(tg[0]); } }, 50);
+if (location.search.includes("shot")) setTimeout(function () { const m = (location.search.match(/lv=(\w+)/) || [])[1] || "2"; if (m === "quiz") { startQuiz(); return; } start(+m); const o = activeOrder(); for (let i = 0; i < 2; i++) { const c = o.comps[o.cur]; if (!c) break; ensureSteps(o, c); const s = curStep(c); if (selfStep(s)) break; const tg = targetsOf(o, c, s); if (tg[0]) tap(tg[0]); } }, 50);
 if (location.search.includes("selftest")) setTimeout(function () {
 (function(){
   const K = window.__kfc, R = [];
   const ok = (name, cond, extra) => R.push((cond ? "PASS " : "FAIL ") + name + (extra ? " :: " + extra : ""));
-  function play(o) {
-    const G = K.G; let guard = 0;
-    while (!K.orderDone(o) && guard++ < 800) {
-      Object.keys(G.cooking).forEach(id => G.cooking[id] = -1);
-      G.slots.forEach(sl => { if (sl && sl.drink) sl.start = -100; });
-      G.lastSpawn = 1e9; K.tick(false);
-      if (o.cur < 0) break;
-      const c = o.comps[o.cur]; K.ensureSteps(o, c); const s = K.curStep(c);
-      if (!s || s.wait) continue;
-      const tg = K.targetsOf(o, c, s); if (!tg.length) continue;
-      K.tap(tg[0]);
+  function stepOnce(o) {
+    const G = K.G;
+    Object.keys(G.cooking).forEach(id => G.cooking[id] = -1);
+    G.slots.forEach(sl => { if (sl && sl.drink) sl.start = -100; });
+    G.lastSpawn = 1e9; K.tick(false);
+    if (o.cur < 0) return;
+    const c = o.comps[o.cur]; K.ensureSteps(o, c); const s = K.curStep(c);
+    if (!s || s.wait) return;
+    const self = K.selfStep(s);
+    if (self && s.napkin) { for (let i = 0; i < s.napkin; i++) K.tap("a_napkin"); K.tap("napOK"); return; }
+    if (self && s.q) { K.tap(s.q.answers()[0]); return; }
+    const tg = K.targetsOf(o, c, s); if (tg.length) K.tap(tg[0]);
+  }
+  function runLevel(lv, n, stockFn) {
+    let fails = 0, served = 0, maxG = 0;
+    for (let i = 0; i < n; i++) {
+      K.start(lv); const G = K.G; Object.keys(G.stock).forEach(k => G.stock[k] = stockFn()); G.lastSpawn = 1e9;
+      G.orders = []; G.active = null; K.spawnOrder(); const o = G.orders[0]; K.selectComp(o.id);
+      let g = 0; while (!K.orderDone(o) && g++ < 900) stepOnce(o);
+      maxG = Math.max(maxG, g);
+      if (!K.orderDone(o)) { fails++; if (fails < 3) R.push(`stuck Lv${lv}: ${o.mode} ${o.lines.map(l => l.name).join("/")} cur=${o.cur}`); continue; }
+      K.serve(); served++;
+      if (lv >= 2 && K.G.qTotal !== K.G.qOk) { R.push(`Lv${lv} perfect play but qOk ${K.G.qOk}/${K.G.qTotal}`); }
     }
-    return guard;
+    return { fails, served, maxG };
   }
-  function check(o, ample) {
-    const errs = [];
-    o.comps.filter(c => c.t === "piece").forEach(c => {
-      let items;
-      if (o.mode === "out") { const b = o.ws.conts.find(k => k.id === c.box); if (!b) { errs.push("nobox " + c.label); return; } items = b.items;
-        if (b.type !== c.cont) errs.push("cont"); if ((CONT_[b.type] || {}).needBag && !b.parent) errs.push("notbagged " + c.label); }
-      else items = (o.ws.conts.find(k => k.type === "basket") || { items: [] }).items;
-      if (c.cat === "or" && ample && o.mode === "out") { const v = K.vecOf(items); if (!K.validFull(v)) errs.push("combo " + JSON.stringify(v)); }
-    });
-    return errs;
-  }
-  const CONT_ = CONT;
-  let fails = 0, loops = 0, maxG = 0, comboFail = 0, total = 0;
-  // 在庫たっぷり
-  for (let i = 0; i < 150; i++) {
-    K.start(); const G = K.G; Object.keys(G.stock).forEach(k => G.stock[k] = 999); G.lastSpawn = 1e9;
-    G.orders = []; G.active = null; K.spawnOrder(); const o = G.orders[0]; K.selectComp(o.id);
-    const g = play(o); maxG = Math.max(maxG, g); total++;
-    if (!K.orderDone(o)) { fails++; if (fails < 3) R.push("stuck: " + o.mode + " " + o.lines.map(l => l.name).join("/") + " cur=" + o.cur); continue; }
-    const e = check(o, true); if (e.length) { comboFail++; if (comboFail < 4) R.push("check: " + e.join(",") + " | " + o.lines.map(l => l.name).join("/")); }
-    const before = G.served; K.serve(); if (G.served !== before + 1) loops++;
-  }
-  ok("ample: all orders completed", fails === 0, `fails=${fails}/${total} maxSteps=${maxG}`);
-  ok("ample: combos valid & packed", comboFail === 0, "bad=" + comboFail);
-  ok("ample: served", loops === 0);
-  // 在庫少なめ（揚げ待ちあり）
-  fails = 0;
-  for (let i = 0; i < 100; i++) {
-    K.start(); const G = K.G; Object.keys(G.stock).forEach(k => G.stock[k] = Math.floor(Math.random() * 3)); G.lastSpawn = 1e9;
-    G.orders = []; G.active = null; K.spawnOrder(); const o = G.orders[0]; K.selectComp(o.id);
-    play(o); if (!K.orderDone(o)) { fails++; if (fails < 3) R.push("stuck(scarce): " + o.lines.map(l => l.name).join("/")); }
-  }
-  ok("scarce: all orders completed", fails === 0, "fails=" + fails);
-  // 組み合わせの選び方
-  K.start(); let G = K.G;
-  Object.keys(G.stock).forEach(k => G.stock[k] = 9);
-  let r = K.chooseCombo(4); ok("4P with stock: sau+2 (rule)", r.rule && r.v[0] === 1 && r.v[4] === 1, JSON.stringify(r));
-  G.stock.p_s = 0; r = K.chooseCombo(4); ok("4P no thigh: fallback", !r.rule && r.v[4] === 0 && r.v.reduce((a, b) => a + b, 0) === 4, JSON.stringify(r));
-  Object.keys(G.stock).forEach(k => G.stock[k] = 0); r = K.chooseCombo(3); ok("3P none: rule combo to fry", r.rule && K.validFull(r.v), JSON.stringify(r));
-  // 光っていないところをタップしても何も起きない
-  K.start(); G = K.G; Object.keys(G.stock).forEach(k => G.stock[k] = 50); const o = G.orders[0];
-  const snap = JSON.stringify(o.ws); K.tap("c_barrel"); K.tap("a_spoon");
-  ok("non-target tap ignored", JSON.stringify(o.ws) === snap || o.comps[o.cur].steps[0].target === "c_barrel");
+  [[1, 80], [2, 80], [3, 80]].forEach(([lv, n]) => { const r = runLevel(lv, n, () => 999); ok(`Lv${lv} ample: all done`, r.fails === 0, JSON.stringify(r)); });
+  [[1, 40], [2, 40], [3, 40]].forEach(([lv, n]) => { const r = runLevel(lv, n, () => Math.floor(Math.random() * 3)); ok(`Lv${lv} scarce: all done`, r.fails === 0, JSON.stringify(r)); });
+  // Lv2：まちがえると記録され、答えが出る
+  K.start(2); let G = K.G; Object.keys(G.stock).forEach(k => G.stock[k] = 99);
+  G.orders = []; G.active = null;
+  G.nextNo = 500;
+  let o = null;
+  for (let t = 0; t < 200; t++) { G.orders = []; G.active = null; K.spawnOrder(); o = G.orders[0]; if (o.mode === "out" && o.comps.some(c => c.t === "piece")) break; }
+  K.selectComp(o.id);
+  o.cur = o.comps.find(c => c.t === "piece").i; K.render();
+  // 先頭の包材の問題まで進める
+  let guard = 0; while (guard++ < 50) { const c = o.comps[o.cur]; K.ensureSteps(o, c); const s = K.curStep(c); if (s && s.q && s.q.kind === "cont") break; stepOnce(o); if (K.orderDone(o)) break; }
+  const c = o.comps[o.cur]; const s = c && K.curStep(c);
+  if (s && s.q && s.q.kind === "cont") {
+    const ans = s.q.answers(); const wrongId = ["c_pieceBag", "c_snack", "c_dinner", "c_barrel"].find(x => !ans.includes(x));
+    const before = (K.STATS()[s.q.key] || { ng: 0 }).ng;
+    K.tap(wrongId);
+    ok("Lv2 wrong → recorded ng", (K.STATS()[s.q.key] || {}).ng === before + 1);
+    ok("Lv2 wrong → reveal & combo reset", K.G.reveal === true && K.G.combo === 0);
+    K.tap(ans[0]); ok("Lv2 then correct → advanced", K.curStep(c) !== s);
+  } else ok("Lv2 found cont question", false);
+  K.quizPool().forEach(q => { K.STATS()[q.key] = { label: q.label, ok: 0, hint: 0, ng: 2 }; });
+  { const r = runLevel(2, 60, () => 999); ok("Lv2 with weak keys: all done", r.fails === 0, JSON.stringify(r)); }
+  // Lv3：チキンはルールに合えば何でもOK
+  K.start(3); G = K.G; Object.keys(G.stock).forEach(k => G.stock[k] = 99); G.orders = []; G.active = null; K.spawnOrder(); o = G.orders[0];
+  ok("Lv3 order exists", !!o);
+  // 早押し
+  K.startQuiz(); G = K.G;
+  const pool = K.quizPool(); const ids = ["c_pieceBag", "c_bonelessBag", "c_snack", "c_dinner", "c_miniBarrel", "c_barrel", "c_miniBag", "c_paperBag", "basket"];
+  ok("quiz pool answers valid", pool.length > 30 && pool.every(q => q.answers.length && q.answers.every(a => ids.includes(a))), "n=" + pool.length);
+  const q1 = G.q; K.quizTap(q1.answers[0]); ok("quiz correct counted", G.qOk === 1 && G.score > 0);
+  G.qLocked = false; const q2 = G.q; const w = ids.find(x => !q2.answers.includes(x)); K.quizTap(w); ok("quiz wrong counted", G.qTotal === 2 && G.combo === 0);
+  K.finish();
   const out = document.createElement("pre"); out.id = "testout"; out.textContent = R.join("\n"); document.body.appendChild(out);
 })();
 

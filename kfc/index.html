@@ -218,6 +218,30 @@
     #jump { display: flex; gap: 4px; position: sticky; top: 56px; z-index: 29; padding: 4px 6px; background: rgba(36,24,18,.92); }
     #jump button { flex: 1; height: 32px; border: none; border-radius: 6px; background: #4a372e; color: #fff; font-size: 12px; font-weight: 800; }
   }
+  /* 横画面（スマホを横にしたとき）：注文は左の縦長サイドバー、右側を少し縮小してスクロール */
+  @media (orientation: landscape) and (max-height: 560px) {
+    #boards { display: none; }
+    #top { padding: 3px 8px; padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); gap: 6px; }
+    #top .ttl { display: none; }
+    #hand { height: 36px; font-size: 12px; }
+    #hand small { display: none; }
+    #handX { width: 28px; height: 28px; }
+    #timer { font-size: 18px; }
+    #quit { height: 34px; padding: 0 10px; }
+    #jump { display: flex; gap: 4px; position: sticky; top: 42px; z-index: 29; padding: 3px 6px 3px 216px; background: rgba(36,24,18,.94); }
+    #jump button { flex: 1; height: 30px; border: none; border-radius: 6px; background: #4a372e; color: #fff; font-size: 12px; font-weight: 800; }
+    #app { padding-left: 210px; }
+    #top, #jump { margin-left: -210px; }
+    #monWrap { position: fixed; left: 0; top: 42px; bottom: 0; width: 210px; padding: 6px; padding-left: max(6px, env(safe-area-inset-left)); z-index: 31; perspective: none; background: #241812; overflow-y: auto; }
+    #monWrap .cab { display: none; }
+    #monitor { transform: none; padding: 4px; }
+    #screen { flex-direction: column; overflow-x: hidden; min-height: 0; }
+    .order { flex: none; }
+    .order ul { max-height: none; }
+    #scene, #counter, #under { zoom: .8; }
+    #scene { padding-top: 8px; }
+    #toast { top: 48px; left: calc(50% + 105px); width: min(60vw, 560px); }
+  }
   @media (max-width: 600px) {
     #top .ttl { display: none; }
     .order { flex-basis: 200px; }

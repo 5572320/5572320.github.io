@@ -13,7 +13,7 @@
   #cross::before, #cross::after { content: ""; position: absolute; background: #fff; mix-blend-mode: difference; }
   #cross::before { left: 10px; top: 0; width: 2px; height: 22px; } #cross::after { top: 10px; left: 0; height: 2px; width: 22px; }
   #aim { position: fixed; left: 50%; top: calc(50% + 22px); transform: translateX(-50%); z-index: 5; pointer-events: none; color: #fff; font-size: 13px; font-weight: 800;
-    text-shadow: 0 1px 3px #000, 0 0 2px #000; white-space: nowrap; }
+    text-shadow: 0 1px 3px #000, 0 0 2px #000; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis; }
   #stick { position: fixed; left: max(22px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); width: 130px; height: 130px; border-radius: 50%; z-index: 6;
     background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.35); }
   #knob { position: absolute; left: 40px; top: 40px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
@@ -21,39 +21,61 @@
   #order { background: rgba(10,20,35,.78); border: 1px solid #3b6fa8; border-radius: 8px; padding: 6px 10px; font-size: 13px; line-height: 1.4; }
   #order b { font-size: 15px; }
   #hand { margin-top: 6px; display: inline-block; background: rgba(0,0,0,.55); border-radius: 8px; padding: 4px 9px; font-size: 12.5px; }
-  #score { position: fixed; right: 10px; top: max(8px, env(safe-area-inset-top)); z-index: 6; color: #fff; font-weight: 900; font-size: 16px; text-shadow: 0 1px 3px #000; text-align: right; }
-  #drop { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); z-index: 6; width: 76px; height: 76px; border-radius: 50%;
-    border: 2px solid rgba(255,255,255,.5); background: rgba(200,16,46,.55); color: #fff; font-weight: 900; font-size: 13px; }
-  #msg { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 7; pointer-events: none; display: flex; flex-direction: column; gap: 6px; align-items: center; width: min(90vw, 560px); }
-  .m { padding: 8px 14px; border-radius: 10px; color: #fff; font-weight: 800; font-size: 14px; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
-  .m.ok { background: #1f9d55; } .m.ng { background: #c8102e; } .m.in { background: rgba(30,40,50,.9); }
+  #alarms { position: fixed; right: 10px; top: max(8px, env(safe-area-inset-top)); z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; pointer-events: none; }
+  #alarms span { background: #ffb300; color: #1a1000; font-weight: 900; font-size: 13px; padding: 3px 10px; border-radius: 99px; animation: blink .5s steps(2) infinite; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  @keyframes blink { 50% { background: #c8102e; color: #fff; } }
+  .btn { position: fixed; z-index: 6; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); color: #fff; font-weight: 900; }
+  #drop { right: max(16px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); width: 76px; height: 76px; background: rgba(200,16,46,.55); font-size: 13px; }
+  #swap { right: max(30px, env(safe-area-inset-right)); bottom: calc(max(26px, env(safe-area-inset-bottom)) + 88px); width: 50px; height: 50px; background: rgba(40,60,90,.6); font-size: 11px; }
+  #msg { position: fixed; left: 50%; top: 20%; transform: translateX(-50%); z-index: 7; pointer-events: none; display: flex; flex-direction: column; gap: 6px; align-items: center; width: min(90vw, 560px); }
+  .m { padding: 7px 13px; border-radius: 10px; color: #fff; font-weight: 800; font-size: 13.5px; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  .m.ok { background: rgba(31,157,85,.95); } .m.ng { background: rgba(200,16,46,.95); } .m.in { background: rgba(30,40,50,.9); }
   .m small { display: block; font-weight: 600; font-size: 12px; margin-top: 2px; }
-  #start { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(10,6,4,.82); padding: 16px; }
-  #start .c { background: #fffaf3; border-radius: 16px; padding: 18px 20px; max-width: 520px; font-size: 14px; line-height: 1.6; color: #333; }
-  #start h1 { margin: 0 0 6px; color: #8f0b20; font-size: 22px; }
-  #start button { display: block; margin: 12px auto 0; padding: 12px 40px; font-size: 18px; font-weight: 900; color: #fff; border: none; border-radius: 12px; background: linear-gradient(180deg, #e0263f, #a3101f); }
+  /* マイクラ風の声（左下・スティックの上） */
+  #chat { position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 142px); width: min(74vw, 430px); z-index: 6; pointer-events: none;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  #chat .cl { background: rgba(0,0,0,.42); color: #fff; font-size: 13px; line-height: 1.35; padding: 2px 7px; text-shadow: 1.5px 1.5px 0 #3a3a3a; transition: opacity 1s; max-width: 100%; }
+  #chat .cl b { color: #ffe066; font-weight: 800; }
+  #chat .cl.fade { opacity: 0; }
+  #start { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(10,6,4,.82); padding: 16px; overflow: auto; }
+  #start .c { background: #fffaf3; border-radius: 16px; padding: 16px 18px; max-width: 560px; font-size: 13.5px; line-height: 1.6; color: #333; max-height: 92vh; overflow: auto; }
+  #start h1 { margin: 0 0 6px; color: #8f0b20; font-size: 21px; }
+  #start .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  #start button { margin: 10px 0 0; padding: 11px 22px; font-size: 17px; font-weight: 900; color: #fff; border: none; border-radius: 12px; background: linear-gradient(180deg, #e0263f, #a3101f); }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 </head>
 <body>
 <div id="cross"></div><div id="aim"></div>
 <div id="hud"><div id="order"></div><div id="hand"></div></div>
-<div id="score"></div>
+<div id="alarms"></div>
+<div id="chat"></div>
 <div id="stick"><div id="knob"></div></div>
-<button id="drop">手を<br>空に</button>
+<button id="swap" class="btn">持ち<br>替え</button>
+<button id="drop" class="btn">手を<br>空に</button>
 <div id="msg"></div>
 <div id="start"><div class="c"><h1>aislop KFCゲーム 3D（試作）</h1>
-  左下のスティックで歩く。ほかの場所をスライドで視点。真ん中の十字で狙うと光るので、そのまま画面をタップで手に取る／入れる／置く。<br>
-  ・チキンなどを持って包材をタップ → その包材に入る（箱はパーチメントを先に）<br>
-  ・包材を持って商品をタップ → 中に入る<br>
-  ・できたら前のカウンターの「商品渡し台」をタップ → 注文と照合<br>
-  ・右下のボタンで手を空にする<br>
+  左下のスティックで歩く。ほかの場所をスライドで視点。真ん中の十字で狙うと光るので、そのまま画面をタップ。<br>
+  ・手は左右で2つまで。トレーとバッター液トレーは両手で持つ。<br>
+  ・時計とタイマーは<b>6倍速</b>（3分＝30秒）。点数はなし。<br>
+  ・仲間の声は左下に出る。タイマーは鳴って光る。<br>
+  <b>カウンター（パッキング）</b>：包材を取る → ケースの商品をタップで入れる → 後ろの商品渡し台へ。<br>
+  <b>フライヤー</b>：ポテト・ナゲット・クリスピーを揚げる。ビスケット・パイを焼く。WCのチキンをケースへ補充。<br>
   <span style="color:#888;font-size:12px">スマホ横向きがおすすめ。PCなら WASD＋ドラッグ＋クリックでも動く。</span>
-  <p style="margin:10px 0 4px;font-weight:800">3人で回す：レジ・呼び出し・商品渡しの人（自動）／カウンターでパッキング／フライヤー。どっちをやる？</p>
-  <button id="goPack">カウンター（パッキング）</button>
-  <button id="goFry" style="background:linear-gradient(180deg,#e08a1e,#b4650a)">フライヤー</button></div></div>
+  <p style="margin:8px 0 0;font-weight:800">3人で回す：レジ・呼び出し・商品渡し（自動）／カウンターでパッキング／フライヤー。どっちをやる？</p>
+  <div class="row"><button id="goPack">カウンター（パッキング）</button>
+  <button id="goFry" style="background:linear-gradient(180deg,#e08a1e,#b4650a)">フライヤー</button></div></div></div>
 <script type="module">
 import * as THREE from "three";
+const $ = s => document.querySelector(s);
+
+/* ====================== 時間（ゲーム内は6倍速） ====================== */
+const SPEED = 6; let skipOff = 0;
+const gnow = () => performance.now() / 1000 * SPEED + skipOff;
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const DUR = { potato: 180, nugget: 240, crispy: 270 };          // 揚げ時間（ゲーム内の秒）
+const OVEN_DUR = { rawBiscuit: 540, rawPie: 780 };              // ビスケット9分・ホットパイ13分
+const HOLD = 600;                                               // ポテトは揚げてから10分以内
 
 /* ====================== 基本 ====================== */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -62,332 +84,634 @@ renderer.setSize(innerWidth, innerHeight);
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x2a2522);
-scene.fog = new THREE.Fog(0x2a2522, 14, 26);
-const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 60);
+scene.fog = new THREE.Fog(0x2a2522, 7, 15);
+const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.04, 40);
 scene.add(camera);
-scene.add(new THREE.HemisphereLight(0xfff4e6, 0x4a3a30, 1.1));
-const sun = new THREE.DirectionalLight(0xffffff, .7); sun.position.set(2, 6, 4); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xfff4e6, 0x4a3a30, 1.0));
+const sun = new THREE.DirectionalLight(0xffffff, .55); sun.position.set(1, 6, 3); scene.add(sun);
 addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 const mat = (c, o) => new THREE.MeshLambertMaterial({ color: c, ...(o || {}) });
+const HIT = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
 const solids = [];   // 当たり判定（XZ平面の箱）
 const picks = [];    // タップできるもの
+const blockers = []; // 視線をさえぎるもの
+const B = m => { blockers.push(m); return m; };
 function box(w, h, d, x, y, z, color, opt) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), Array.isArray(color) ? color : mat(color, opt));
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), Array.isArray(color) || (color && color.isMaterial) ? color : mat(color, opt));
   m.position.set(x, y + h / 2, z); scene.add(m); return m;
 }
 function solid(x0, x1, z0, z1) { solids.push({ x0, x1, z0, z1 }); }
+function cvTex(w, h, draw) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 function label(text, w, h, opt) {   // 文字の板
   opt = opt || {};
-  const cv = document.createElement("canvas"); const s = 256; cv.width = s * (w / h); cv.height = s;
-  const g = cv.getContext("2d");
-  g.fillStyle = opt.bg || "#c8102e"; g.fillRect(0, 0, cv.width, cv.height);
-  g.fillStyle = opt.fg || "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
-  let fs = opt.fs || 150; g.font = `900 ${fs}px sans-serif`;
-  while (g.measureText(text).width > cv.width * .92 && fs > 20) { fs -= 6; g.font = `900 ${fs}px sans-serif`; }
-  g.fillText(text, cv.width / 2, cv.height / 2 + 6);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: !!opt.transparent }));
+  const H0 = 128, cw = Math.min(2048, Math.round(H0 * w / h));
+  const tex = cvTex(cw, H0, (g, W, Hh) => {
+    g.fillStyle = opt.bg || "#c8102e"; g.fillRect(0, 0, W, Hh);
+    g.fillStyle = opt.fg || "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+    let fs = Math.round(Hh * (opt.k || .72)); g.font = `900 ${fs}px sans-serif`;
+    while (g.measureText(text).width > W * .92 && fs > 10) { fs -= 2; g.font = `900 ${fs}px sans-serif`; }
+    g.fillText(text, W / 2, Hh / 2 + 3);
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
 }
-function pick(obj, info) { obj.userData.pick = info; obj.traverse(o => { if (o.isMesh) { o.userData.pickRoot = obj; } }); picks.push(obj); return obj; }
-
-/* ====================== 店の間取り（写真1） ======================
-   x：左→右、z：奥（フライヤー側）→手前（客側）。単位はメートル。 */
-const W = 6.2;
-// 床・壁・天井
-box(W * 2, .02, 9.6, 0, -.02, -.4, 0x8a7f74);
-const tile = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, 9.6), new THREE.MeshLambertMaterial({ color: 0x9b8f84 }));
-tile.rotation.x = -Math.PI / 2; tile.position.set(0, .001, -.4); scene.add(tile);
-const grid = new THREE.GridHelper(12.4, 31, 0x6e655c, 0x7d736a); grid.position.set(0, .003, -.4); scene.add(grid);
-box(W * 2, 3, .2, 0, 0, -5.2, 0xe9e3d8); solid(-W, W, -5.4, -5.0);
-box(.2, 3, 9.6, -W - .1, 0, -.4, 0xe9e3d8); solid(-W - .3, -W, -5.4, 4.4);
-box(.2, 3, 9.6, W + .1, 0, -.4, 0xe9e3d8); solid(W, W + .3, -5.4, 4.4);
-box(W * 2, .1, 9.6, 0, 3, -.4, 0xdedad2);
-// 客側（入れない）
-box(W * 2, .02, 1.4, 0, 0, 3.7, 0xb7a58f);
-box(3.2, .9, 1.2, -4.4, 0, 3.8, 0x5a3c2c);   // イートインのテーブル
-const eat = label("イートインスペース", 1.6, .3, { bg: "#2b1d16" }); eat.position.set(-4.4, 1.6, 4.39); eat.rotation.y = Math.PI; scene.add(eat);
-const q1 = label("レジ列", .9, .28, { bg: "#444" }); q1.position.set(.6, 1.7, 4.39); q1.rotation.y = Math.PI; scene.add(q1);
-const q2 = label("セルフレジ列", 1.2, .28, { bg: "#444" }); q2.position.set(3.4, 1.7, 4.39); q2.rotation.y = Math.PI; scene.add(q2);
-box(W * 2, 3, .2, 0, 0, 4.5, 0xd8d0c4);
-for (let i = 0; i < 6; i++) box(1.6, .7, .04, -5 + i * 2, 2.1, -5.08, 0xc8102e);   // 奥の壁の赤いメニュー
-
-// ---- 前のカウンター（写真1・写真3）：商品渡し台・メニュー表・レジ ----
-const CZ = 2.75;
-box(W * 2, .95, .7, 0, 0, CZ, [mat(0x4a2e22), mat(0x4a2e22), mat(0x3a2a22), mat(0x4a2e22), mat(0x3a231a), mat(0x3a231a)]);
-solid(-W, W, CZ - .35, CZ + .35);
-const handoff = box(2.2, .03, .6, -3.4, .95, CZ, 0xd9dde0);
-const hl = label("商品渡し台", 1, .22); hl.position.set(-3.4, .99, CZ + .1); hl.rotation.x = -Math.PI / 2; scene.add(hl);
-pick(handoff, { kind: "handoff", name: "商品渡し台" });
-const menu = label("メニュー表", .9, .5, { bg: "#fff", fg: "#c8102e" }); menu.position.set(-1.4, 1.0, CZ); menu.rotation.x = -Math.PI / 2.6; scene.add(menu);
-// レジ（注文を打つディスプレイ・お札・おつり）
-box(.5, .25, .45, .8, .95, CZ, 0x2b2b2b);
-const regScreen = box(.5, .36, .04, .8, 1.25, CZ - .05, 0x111);
-const regLbl = label("注文ディスプレイ", .46, .3, { bg: "#0f1b2b", fs: 60 }); regLbl.position.set(.8, 1.43, CZ - .075); regLbl.rotation.y = Math.PI; scene.add(regLbl);
-box(.12, .12, .12, 1.3, .95, CZ - .1, 0x111); box(.12, .12, .12, 1.5, .95, CZ - .1, 0xeeeeee);   // 黒・白の決済端末
-box(1.4, .95, .7, 2.6, 0, CZ + .01, 0x6b6b6b);   // レジ機
-const tick = label("駐車券", .4, .15, { bg: "#333", fs: 90 }); tick.position.set(2.6, .7, CZ - .36); tick.rotation.y = Math.PI; scene.add(tick);
-
-// ---- 真ん中の島：ガラスケース（写真2） ----
-const IZ = .35, ID = 1.0;        // 島の中心と奥行き
-box(7, .9, ID, 0, 0, IZ, [mat(0x8e979f), mat(0x8e979f), mat(0xb9c0c7), mat(0x8e979f), mat(0x3e464d), mat(0x8e979f)]);
-solid(-5.2, 4.9, IZ - ID / 2, IZ + ID / 2);
-// ケース（上の2段）
-const caseBack = box(7, .8, .05, 0, .9, IZ - .45, 0x5a3e2c);
-box(7, .04, ID, 0, 1.25, IZ, 0xd0d6db);                     // 中段の棚
-box(7, .05, ID, 0, 1.7, IZ, 0xe9edf0);                      // 天板
-for (const x of [-3.5, 3.5]) box(.05, .8, ID, x, .9, IZ, 0xb9c0c7);
-const glass = new THREE.Mesh(new THREE.PlaneGeometry(7, .9), new THREE.MeshLambertMaterial({ color: 0xcfe8ff, transparent: true, opacity: .18, side: THREE.DoubleSide }));
-glass.position.set(0, 1.3, IZ + .52); glass.rotation.x = -.25; scene.add(glass);
-const lamp = new THREE.PointLight(0xffb060, 2.2, 5); lamp.position.set(0, 1.6, IZ); scene.add(lamp);
-
-// 商品の山（食べ物）
-const piles = [];
-const FOOD = {
-  chicken: { name: "オリジナルチキン", color: 0xb0601e },
-  biscuit: { name: "ビスケット", color: 0xe3b06a },
-  burger: { name: "バーガー", color: 0xd9953f },
-  potS: { name: "ポテトS", color: 0xc8102e },
-  twister: { name: "ツイスター", color: 0xf0e2c0 },
-  pie: { name: "チョコパイ", color: 0x6b3a1f }
-};
-function foodPile(key, x, y, z, w) {
-  const g = new THREE.Group(); g.position.set(x, y, z);
-  const tray = new THREE.Mesh(new THREE.BoxGeometry(w, .04, .5), mat(0xc9cfd5)); tray.position.y = .02; g.add(tray);
-  const f = FOOD[key];
-  for (let i = 0; i < 9; i++) {
-    let m;
-    if (key === "chicken") m = new THREE.Mesh(new THREE.DodecahedronGeometry(.055, 0), mat(f.color));
-    else if (key === "biscuit") m = new THREE.Mesh(new THREE.CylinderGeometry(.045, .05, .05, 10), mat(f.color));
-    else if (key === "burger") { m = new THREE.Group(); const b1 = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 6, 0, 6.3, 0, 1.6), mat(f.color)); b1.position.y = .02; const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .02, 10), mat(0x6b3a1a)); m.add(b1, p); }
-    else if (key === "potS") { m = new THREE.Group(); const cup = new THREE.Mesh(new THREE.CylinderGeometry(.04, .03, .08, 8), mat(0xc8102e)); const fr = new THREE.Mesh(new THREE.BoxGeometry(.06, .05, .03), mat(0xf6cf4a)); fr.position.y = .06; m.add(cup, fr); }
-    else m = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .13, 8), mat(f.color));
-    if (key === "twister" || key === "pie") m.rotation.z = Math.PI / 2;
-    m.position.set((i % 3 - 1) * (w / 3.4), .07 + Math.floor(i / 3) * .01, (Math.floor(i / 3) - 1) * .12);
-    g.add(m);
-  }
-  const lb = label(f.name, Math.min(w, .7), .1, { bg: "#2b1d16", fs: 120 }); lb.position.set(0, .035, .27); lb.rotation.x = -Math.PI / 2.4; g.add(lb);
-  scene.add(g);
-  g.userData.stock = 6;
-  piles.push(g);
-  return pick(g, { kind: "food", key, name: f.name, pile: g });
-}
-function showPile(g) { g.children.forEach((m, i) => { if (i >= 1 && i <= 9) m.visible = i <= g.userData.stock; }); }
-// 上段：バーガー・ポテト・ツイスター/パイ　下段：ビスケット・チキン・チキン
-foodPile("burger", -2.2, 1.29, IZ, 1.8); foodPile("potS", 0, 1.29, IZ, 1.6); foodPile("twister", 1.6, 1.29, IZ, .9); foodPile("pie", 2.6, 1.29, IZ, .8);
-foodPile("biscuit", -2.3, .94, IZ, 1.6); foodPile("chicken", -.2, .94, IZ, 2.2); foodPile("chicken", 2.1, .94, IZ, 2.2);
-
-// 包材（ケースの下の棚にずらっと：写真2の並び）
-const PACK = {
-  pieceBag: { name: "ピースバッグ", color: 0xf7f7f2, size: [.14, .1, .2] },
-  miniBag: { name: "ミニバッグ", color: 0xb98a57, size: [.2, .14, .26] },
-  snack: { name: "スナックBOX", color: 0xffffff, size: [.24, .12, .2], stripe: true },
-  dinner: { name: "ディナーBOX", color: 0xffffff, size: [.34, .14, .24], stripe: true },
-  parchment: { name: "パーチメント", color: 0xfffdf0, size: [.34, .06, .3] },
-  barrel: { name: "バーレル", color: 0xffffff, size: [.3, .32, .3], stripe: true }
-};
-function packStack(key, x, y, z) {
-  const p = PACK[key], g = new THREE.Group(); g.position.set(x, y, z);
-  for (let i = 0; i < 3; i++) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(...p.size), mat(p.color)); m.position.y = p.size[1] / 2 + i * p.size[1] * .35; g.add(m);
-    if (p.stripe) { const s = new THREE.Mesh(new THREE.BoxGeometry(p.size[0] + .005, p.size[1] * .25, p.size[2] + .005), mat(0xc8102e)); s.position.copy(m.position); g.add(s); }
-  }
-  const lb = label(p.name, .62, .1, { bg: "#ffd84d", fg: "#2a1d00", fs: 110 }); lb.position.set(0, -.02, p.size[2] / 2 + .06); g.add(lb);
-  scene.add(g);
-  return pick(g, { kind: "pack", key, name: p.name });
-}
-["pieceBag", "miniBag", "snack", "dinner", "parchment", "dinner", "snack", "miniBag", "pieceBag"].forEach((k, i) => packStack(k, -3.1 + i * .78, .45, IZ + .32));
-// 島の正面の棚板（包材の下）
-box(7, .03, .35, 0, .43, IZ + .36, 0x59626a);
-
-// 左：コールスローの冷蔵庫＋バーレル置き場、右：ドリンクサーバー
-box(1.2, .95, 1.0, -4.3, 0, IZ, 0xcfd8de);
-const sl = label("コールスローの冷蔵庫", .9, .14, { bg: "#24333d", fs: 80 }); sl.position.set(-4.3, .6, IZ + .51); scene.add(sl);
-packStack("barrel", -4.4, .95, IZ);
-box(1.3, 1.7, 1.0, 4.25, 0, IZ, 0x2b3035);
-const dl = label("ドリンクサーバー", 1.1, .16, { bg: "#111", fs: 90 }); dl.position.set(4.25, 1.55, IZ + .51); scene.add(dl);
-const DRINKS = ["コーラ", "メロン", "ジンジャー", "オレンジ", "アイスティー", "アイスコーヒー", "ウーロン茶", "ホット", "リッチ"];
-DRINKS.forEach((d, i) => { const b = label(d, .3, .14, { bg: "#1d4c7e", fs: 90 }); b.position.set(3.88 + (i % 3) * .37, 1.35 - Math.floor(i / 3) * .18, IZ + .51); scene.add(b); });
-box(1.3, .03, .4, 4.25, .9, IZ + .5, 0x9aa3ab);   // ここにカップ置いて注ぐ
-["S", "M", "L"].forEach((s, i) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.04 + i * .006, .03 + i * .005, .25, 10), mat(0xffffff)); c.position.set(3.85 + i * .18, .62, IZ + .55); scene.add(c); });
-
-// ---- 奥の列（写真4・写真5）：オーブン・ポテト・フライヤー・冷蔵庫・WC・バーガーを作るところ ----
-const BZ = -4.55;
-const back = [
-  ["オーブン 6段", -5.5, 1.2, 1.9, 0x8e979f], ["トレー置き場", -4.5, .8, .9, 0xb9c0c7], ["ポテト（包材に詰める）", -3.4, 1.4, .95, 0xc9cfd5],
-  ["フライヤー1", -2.0, 1.4, .95, 0x6b737a], ["フライヤー2", -.6, 1.4, .95, 0x6b737a], ["冷蔵庫（ポテト・クリスピー）", 1.0, 1.8, 2.0, 0xdfe4e8],
-  ["WC", 2.6, 1.4, 2.2, 0xcfd5da], ["バーガーをつくるところ", 4.4, 2.2, .95, 0xb9c0c7]
-];
-back.forEach(([n, x, w, h, c]) => {
-  box(w - .04, h, 1.1, x, 0, BZ, c);
-  const l = label(n, Math.min(w - .1, 1.6), .16, { bg: "#2b2b2b", fs: 80 }); l.position.set(x, Math.min(h, 1.2) + .1, BZ + .56); scene.add(l);
-});
-solid(-W, W, BZ - .55, BZ + .88);
-// 奥の作業台（写真4：ここからカウンター側にチキンやポテトを置いてもらう）
-const wl = label("フライヤー側の作業台：チキン・ポテトはここからケースへ", 3.2, .2, { bg: "#3a2a22", fs: 70 }); wl.position.set(-1.2, 1.9, BZ + .56); scene.add(wl);
-
-/* ====================== フライヤーの持ち場 ====================== */
-const FRY_KINDS = { raw: 1, fryer: 1, oven: 1, potst: 1 };
-const RAW = { chicken: { name: "生チキン", color: 0xe7b9a0, at: "fryer", dur: 30, n: 9, cook: "chicken" },
-  potato: { name: "ポテト（冷凍）", color: 0xf6e3a0, at: "fryer", dur: 12, n: 1, cook: "potRaw" },
-  crispy: { name: "クリスピー（バット）", color: 0xe9c28a, at: "fryer", dur: 15, n: 8, cook: "crispyDone" },
-  biscuit: { name: "ビスケット（冷蔵）", color: 0xf2d6a2, at: "oven", dur: 9, n: 6, cook: "biscuit" },
-  pie: { name: "パイ（青袋・赤袋）", color: 0x7a4a2a, at: "oven", dur: 13, n: 6, cook: "pie" } };
-const COOKED = { chicken: "オリジナルチキン", potRaw: "揚げたポテト（油を15秒切る）", crispyDone: "クリスピー", biscuit: "ビスケット", pie: "チョコパイ", potS: "ポテトS" };
+function put(m, x, y, z, ry, rx) { m.position.set(x, y, z); if (ry) m.rotation.y = ry; if (rx) m.rotation.x = rx; scene.add(m); return m; }
 function dynLabel(w, h) {
-  const cv = document.createElement("canvas"); cv.width = 512; cv.height = Math.round(512 * h / w);
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = Math.round(256 * h / w);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
-  m.set = (t, bg) => { const g = cv.getContext("2d"); g.fillStyle = bg || "#111"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#fff"; g.font = `900 ${cv.height * .55}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, cv.width / 2, cv.height / 2 + 4); tex.needsUpdate = true; };
-  m.set("空き"); return m;
+  let lastKey = "";
+  m.set = (t, bg, fg) => {
+    const key = t + bg + fg; if (key === lastKey) return; lastKey = key;
+    const g = cv.getContext("2d"); g.fillStyle = bg || "#111"; g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = fg || "#ff5a36"; let fs = Math.round(cv.height * .7); g.font = `900 ${fs}px monospace, sans-serif`;
+    while (g.measureText(t).width > cv.width * .94 && fs > 8) { fs -= 2; g.font = `900 ${fs}px monospace, sans-serif`; }
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, cv.width / 2, cv.height / 2 + 2); tex.needsUpdate = true;
+  };
+  m.set("--:--"); return m;
 }
-const COOK = {};   // id → { raw, t0, dur }
-function station(id, kind, name, x, y, w) {
-  const m = box(w, .06, .5, x, y, BZ + .62, 0x9aa3ab);
-  const lb = dynLabel(Math.min(w, 1.2), .2); lb.position.set(x, y + .45, BZ + .58); scene.add(lb);
-  COOK[id] = { raw: null, lb };
-  return pick(m, { kind, id, name });
-}
-station("fryer1", "fryer", "フライヤー1", -2.0, .95, 1.3); station("fryer2", "fryer", "フライヤー2", -.6, .95, 1.3);
-station("oven", "oven", "オーブン（6段）", -5.5, .95, 1.1);
-const pst = box(1.3, .06, .5, -3.4, .95, BZ + .62, 0xc9cfd5); pick(pst, { kind: "potst", name: "ポテト台（バーってポテト出して包材に詰める）" });
-function rawStack(key, x, y) {
-  const r = RAW[key], g = new THREE.Group(); g.position.set(x, y, BZ + .62);
-  for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.3, .1, .26), mat(r.color)); m.position.y = .05 + i * .1; g.add(m); }
-  const lb = label(r.name, .5, .1, { bg: "#24333d", fs: 90 }); lb.position.set(0, -.04, .16); g.add(lb);
-  scene.add(g); return pick(g, { kind: "raw", key, name: r.name });
-}
-// 冷蔵庫（ポテト・クリスピー）の前と、オーブンのとなりの冷蔵（パイ・ビスケット）
-rawStack("chicken", .55, 1.0); rawStack("potato", 1.0, 1.0); rawStack("crispy", 1.45, 1.0);
-rawStack("biscuit", -5.75, 1.15); rawStack("pie", -5.25, 1.15);
-function fryInteract(info) {
-  if (info.kind === "raw") { if (held) return say("in", "手を空にしてから"); held = { kind: "raw", key: info.key }; return refreshHand(); }
-  if (info.kind === "potst") {
-    if (held && held.kind === "cooked" && held.key === "potRaw") { held = { kind: "cooked", key: "potS", n: 6 }; say("ok", "ポテトを詰めた（S 80〜85g）"); return refreshHand(); }
-    return say("in", "揚げたポテトを持ってきて詰める");
-  }
-  const st = COOK[info.id];
-  if (st.raw) {
-    const left = st.dur - (performance.now() - st.t0) / 1000;
-    if (left > 0) return say("in", `${info.name}：あと${Math.ceil(left)}秒`);
-    if (held) return say("in", "手を空にしてから取り出す");
-    const r = RAW[st.raw]; held = { kind: "cooked", key: r.cook, n: r.n }; st.raw = null; st.lb.set("空き");
-    say("ok", `${COOKED[r.cook]}ができた`, r.cook === "potRaw" ? "ポテト台で詰める" : "ケースに補充しに行く"); return refreshHand();
-  }
-  if (!held || held.kind !== "raw") return say("in", `${info.name}は空き`, "冷蔵庫から材料を持ってくる");
-  const r = RAW[held.key];
-  if ((info.kind === "oven") !== (r.at === "oven")) return say("ng", `${r.name}は${r.at === "oven" ? "オーブン" : "フライヤー"}`, r.at === "oven" ? "ホットパイ2段目13分／ビスケット9分（ゲームでは秒）" : "");
-  st.raw = held.key; st.t0 = performance.now(); st.dur = r.dur; held = null; refreshHand();
-  say("in", `${info.name}に入れた（${r.dur}秒）`, held === null && r.cook === "crispyDone" ? "バッター液をつけて少し切って、静かに。同じ場所に入れずバラけさす" : r.cook === "potRaw" ? "分数ボタン・カウンター側のボタンも押す" : "");
-}
-const RESTOCK_KEY = { chicken: "chicken", crispyDone: "chicken", biscuit: "biscuit", pie: "pie", potS: "potS" };
-function restock(info) {
-  if (!held || held.kind !== "cooked") return say("in", `${info.name}の在庫 ${info.pile.userData.stock}`, "揚げたものを持ってきて補充する");
-  if (RESTOCK_KEY[held.key] !== info.key) return say("ng", `${COOKED[held.key]}はそこじゃない`);
-  info.pile.userData.stock = Math.min(12, info.pile.userData.stock + held.n); showPile(info.pile);
-  score += 50; streak++; updateScore(); say("ok", `${info.name}を補充`, "+50"); held = null; refreshHand();
-}
-// 自動の人たち（レジの人・相方）
-let role = "pack";
-setInterval(() => {
-  if (!started) return;
-  const t = performance.now();
-  Object.entries(COOK).forEach(([id, st]) => { if (st.raw) { const left = st.dur - (t - st.t0) / 1000; st.lb.set(left > 0 ? `${RAW[st.raw].name} ${Math.ceil(left)}秒` : "できた！", left > 0 ? "#7a3a1c" : "#1f9d55"); } });
-  if (role === "pack") {   // フライヤーの人（自動）が減った山を補充
-    piles.forEach(g => { if (g.userData.stock <= 2 && Math.random() < .08) { g.userData.stock += 6; showPile(g); say("in", `フライヤーの人が${g.userData.pick.name}を補充`); } });
-  } else {                 // パッキングの人（自動）がケースから取っていく
-    if (Math.random() < .12) {   // 先頭の注文をパッキング
-      const o = queue[0], ps = piles.filter(g => g.userData.pick.key === o.key), have = ps.reduce((a, g) => a + g.userData.stock, 0);
-      if (have >= o.n) { let k = o.n; ps.forEach(g => { const d = Math.min(k, g.userData.stock); g.userData.stock -= d; k -= d; showPile(g); }); queue.shift(); newOrder(); o.shout = false; }
-      else if (!o.shout) { o.shout = true; score = Math.max(0, score - 20); streak = 0; updateScore(); say("ng", `カウンター「${FOOD[o.key].name}足りない！」`, `${o.no}番：${orderText(o)}　揚げて補充する -20`); }
-    }
-    piles.forEach(g => { if (["burger", "twister"].includes(g.userData.pick.key) && g.userData.stock < 3) { g.userData.stock = 6; showPile(g); } });   // バーガー類はバーガー担当が作る
-    $("#order").innerHTML = "ケースの在庫<br>" + piles.filter((g, i, a) => a.findIndex(h => h.userData.pick.key === g.userData.pick.key) === i)
-      .map(g => { const n = piles.filter(h => h.userData.pick.key === g.userData.pick.key).reduce((a, h) => a + h.userData.stock, 0); return `<span style="color:${n <= 2 ? "#ff6b6b" : "#fff"}">${g.userData.pick.name} ${n}</span>`; }).join("　");
-  }
-}, 500);
-let started = false;
-
-/* ====================== プレイヤー ====================== */
-const P = { x: 0, z: 1.7, yaw: 0, pitch: -.35, r: .28 };   // カウンターとケースの間に立つ（ケースの方を向く）
-function collide(nx, nz) {
-  for (const s of solids) {
-    const cx = Math.max(s.x0, Math.min(nx, s.x1)), cz = Math.max(s.z0, Math.min(nz, s.z1));
-    const dx = nx - cx, dz = nz - cz, d2 = dx * dx + dz * dz;
-    if (d2 < P.r * P.r) {
-      if (d2 > 1e-9) { const d = Math.sqrt(d2), push = P.r - d; nx += dx / d * push; nz += dz / d * push; }
-      else { // 中に入ってしまったら一番近い辺へ
-        const opts = [[s.x0 - P.r, nz], [s.x1 + P.r, nz], [nx, s.z0 - P.r], [nx, s.z1 + P.r]];
-        opts.sort((a, b) => Math.hypot(a[0] - nx, a[1] - nz) - Math.hypot(b[0] - nx, b[1] - nz)); [nx, nz] = opts[0];
-      }
-    }
-  }
-  return [nx, nz];
-}
-function movePlayer(dx, dz) {   // 小さく分けて動かして、すり抜けを防ぐ
-  const steps = Math.ceil(Math.hypot(dx, dz) / .05) || 1;
-  for (let i = 0; i < steps; i++) { [P.x, P.z] = collide(P.x + dx / steps, P.z + dz / steps); }
+function setRoot(obj, root) { obj.traverse(o => { if (o.isMesh) o.userData.pickRoot = root; }); }
+function pick(obj, info) { obj.userData.pick = info; setRoot(obj, obj); picks.push(obj); return obj; }
+const jit = a => (Math.random() - .5) * a;
+function inst(geo, material, n, place) {
+  const im = new THREE.InstancedMesh(geo, material, n), o = new THREE.Object3D();
+  for (let i = 0; i < n; i++) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); place(o, i); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+  im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); return im;
 }
 
-/* ====================== 手に持つもの ====================== */
-const handGroup = new THREE.Group(); handGroup.position.set(.32, -.28, -.55); camera.add(handGroup);
-const arm = new THREE.Mesh(new THREE.BoxGeometry(.09, .09, .34), mat(0xf1c9a5)); arm.position.set(.05, -.06, .12); arm.rotation.x = .3; handGroup.add(arm);
-const sleeve = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, .16), mat(0x2b2b2b)); sleeve.position.set(.05, -.1, .26); sleeve.rotation.x = .3; handGroup.add(sleeve);
-let held = null;   // { kind: "food", key, n } / { kind: "pack", key, parch, items: {key: n} }
-let heldMesh = null;
-function heldText() {
-  if (!held) return "手：なし";
-  if (held.kind === "food") return `手：${FOOD[held.key].name} ×${held.n}`;
-  if (held.kind === "raw") return `手：${RAW[held.key].name}`;
-  if (held.kind === "cooked") return `手：${COOKED[held.key]}${held.n > 1 ? " ×" + held.n : ""}`;
-  const inside = Object.entries(held.items).map(([k, n]) => `${FOOD[k].name}${n}`).join("・");
-  return `手：${PACK[held.key].name}${held.parch ? `（パーチメント${held.parch}）` : ""}${inside ? "：" + inside : "（空）"}`;
+/* ====================== 質感 ====================== */
+const floorTex = cvTex(128, 128, (g, w, h) => {
+  g.fillStyle = "#8f8379"; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .07})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  g.strokeStyle = "#6c625a"; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
+});
+floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+const stripeTex = cvTex(128, 64, (g, w, h) => { g.fillStyle = "#fbfaf7"; g.fillRect(0, 0, w, h); g.fillStyle = "#c8102e"; for (let x = 6; x < w; x += 32) g.fillRect(x, 0, 14, h); });
+const kraftTex = cvTex(64, 64, (g, w, h) => { g.fillStyle = "#b98a57"; g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(80,50,20,${Math.random() * .18})`; g.fillRect(Math.random() * w, Math.random() * h, 1, 3); } });
+const parchTex = cvTex(64, 64, (g, w, h) => { g.fillStyle = "#f4eedc"; g.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(150,130,90,${Math.random() * .1})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 1); } });
+const M = {
+  chicken: mat(0xa8581c), biscuit: mat(0xe0a95e), rawBiscuit: mat(0xf1dfb8), bun: mat(0xd9953f), patty: mat(0x5e3418), wrapW: mat(0xf4efe6),
+  red: mat(0xc8102e), fry: mat(0xf2c84b), fryRaw: mat(0xf3ecc8), nugget: mat(0xd49a45), nuggetRaw: mat(0xeedcb0), pie: mat(0x6b3a1f), rawPie: mat(0xd8c3a0),
+  crispy: mat(0xc98a3a), crispyRaw: mat(0xf0dcc0), steel: mat(0xb8c0c7), steelD: mat(0x8e979f), dark: mat(0x2b2f33), batter: mat(0xf1e6c8),
+  stripe: mat(0xffffff, { map: stripeTex }), stripeD: mat(0xffffff, { map: stripeTex, side: THREE.DoubleSide }), white: mat(0xfbfaf7), inner: mat(0xe6e0d4),
+  kraft: mat(0xffffff, { map: kraftTex }), parch: mat(0xffffff, { map: parchTex }), oil: mat(0x9a6a1a, { emissive: 0x2a1500 }), wire: new THREE.LineBasicMaterial({ color: 0x5b6168 })
+};
+const glassMat = new THREE.MeshLambertMaterial({ color: 0xcfe8ff, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false });
+
+/* ====================== 間取り（写真1〜5・スクショ） ======================
+   x：左→右（カウンターからケースを見て）、z：奥（フライヤー側）→手前（客側）。単位はメートル。
+   通路はプレイヤーの体2人分（約1.15m）。 */
+const XL = -2.25, XR = 3.1, ZB = -3.15, ZF = 3.4, CEIL = 2.7;
+const BZ1 = -2.45, BD = BZ1 - ZB, BZC = (ZB + BZ1) / 2;   // 奥の列（奥行き0.7）
+const LEDGE = -2.13;                                       // フライヤー前の台
+const IZ0 = -1.05, WT1 = -.6, IZ1 = .45, IX1 = 1.95;       // 真ん中の島（フライヤー側の作業台＋ケース）
+const CASE0 = -1.55, CASE1 = .95, CX = (CASE0 + CASE1) / 2, CW = CASE1 - CASE0;
+const CZ0 = 1.6, CZ1 = 2.3;                                // 前のカウンター
+
+// 床・壁・天井
+floorTex.repeat.set((XR - XL) / .3, (ZF - ZB) / .3);
+const fl = new THREE.Mesh(new THREE.PlaneGeometry(XR - XL, ZF - ZB), new THREE.MeshLambertMaterial({ map: floorTex }));
+fl.rotation.x = -Math.PI / 2; fl.position.set((XL + XR) / 2, 0, (ZB + ZF) / 2); scene.add(fl);
+B(box(XR - XL, CEIL, .1, (XL + XR) / 2, 0, ZB - .05, 0xe9e3d8));
+B(box(.1, CEIL, ZF - ZB, XL - .05, 0, (ZB + ZF) / 2, 0xe9e3d8));
+B(box(.1, CEIL, ZF - ZB, XR + .05, 0, (ZB + ZF) / 2, 0xe9e3d8));
+B(box(XR - XL, CEIL, .1, (XL + XR) / 2, 0, ZF + .05, 0xd8d0c4));
+const ceil = box(XR - XL, .05, ZF - ZB, (XL + XR) / 2, CEIL, (ZB + ZF) / 2, 0xdedad2);
+solid(XL - 1, XL, ZB - 1, ZF + 1); solid(XR, XR + 1, ZB - 1, ZF + 1); solid(XL - 1, XR + 1, ZB - 1, ZB);
+const ceilLights = [];
+for (const [x, z] of [[-.6, -1.75], [1.4, -1.75], [-.6, 1.0], [1.4, 1.0]]) ceilLights.push(box(.9, .02, .5, x, CEIL - .03, z, mat(0xfffbe8, { emissive: 0xfff3d0 })));
+for (const z of [-1.75, 1.0]) { const l = new THREE.PointLight(0xfff2dd, .9, 6); l.position.set(.4, 2.45, z); scene.add(l); }
+
+// 客側（入れない）：セルフレジ列・レジ列・イートイン（写真1）
+box(XR - XL, .01, ZF - CZ1, (XL + XR) / 2, 0, (CZ1 + ZF) / 2, 0xb7a58f);
+box(1.4, .75, .7, 2.2, 0, 3.0, 0x5a3c2c);
+put(label("イートインスペース", 1.3, .24, { bg: "#2b1d16" }), 2.2, 1.7, ZF - .01, Math.PI);
+put(label("レジ列", .7, .22, { bg: "#444" }), -.2, 1.7, ZF - .01, Math.PI);
+put(label("セルフレジ列", 1.0, .22, { bg: "#444" }), -1.6, 1.7, ZF - .01, Math.PI);
+for (let i = 0; i < 4; i++) box(1.0, .5, .03, -1.6 + i * 1.3, 2.0, ZB + .02, 0xc8102e);   // 奥の壁の赤い板
+
+// ---- 前のカウンター（写真1・写真3）：レジ機・メニュー表・商品渡し台 ----
+B(box(XR - XL, .95, CZ1 - CZ0, (XL + XR) / 2, 0, (CZ0 + CZ1) / 2, [mat(0x4a2e22), mat(0x4a2e22), mat(0x3a2a22), mat(0x4a2e22), mat(0x3a231a), mat(0x3a231a)]));
+solid(XL, XR, CZ0, CZ1);
+const handoff = new THREE.Group(); handoff.position.set(2.15, .95, (CZ0 + CZ1) / 2); scene.add(handoff);
+handoff.add(new THREE.Mesh(new THREE.BoxGeometry(1.0, .03, .5), mat(0xd9dde0)));
+{ const hl = label("商品渡し台", .6, .12); hl.rotation.set(-Math.PI / 2, 0, Math.PI); hl.position.set(0, .02, .1); handoff.add(hl);
+  const hh = new THREE.Mesh(new THREE.BoxGeometry(1.0, .12, .5), HIT); hh.position.y = .06; handoff.add(hh); }
+pick(handoff, { kind: "handoff", name: "商品渡し台" });
+{ const mn = label("メニュー表", .7, .4, { bg: "#fff", fg: "#c8102e" }); mn.rotation.set(-Math.PI / 2.6, 0, Math.PI); put(mn, .6, 1.0, (CZ0 + CZ1) / 2); }
+box(.42, .22, .38, -1.2, .95, (CZ0 + CZ1) / 2, 0x2b2b2b);                       // レジ
+box(.42, .3, .04, -1.2, 1.17, CZ0 + .25, 0x111);
+put(label("注文ディスプレイ", .38, .24, { bg: "#0f1b2b", k: .4 }), -1.2, 1.32, CZ0 + .225, Math.PI);
+box(.1, .1, .1, -.75, .95, CZ0 + .15, 0x111); box(.1, .1, .1, -.6, .95, CZ0 + .15, 0xeeeeee);   // 黒・白の決済端末
+box(.7, 1.1, .5, -1.2, 0, CZ1 + .35, 0x6b6b6b);   // レジ機（客側）
+put(label("自動つり銭機", .5, .1, { bg: "#333" }), -1.2, .8, CZ1 + .6);
+
+// ---- 真ん中の島（写真2・写真4・スクショ651〜653） ----
+solid(XL, IX1, IZ0, IZ1);
+// ケースの下：カウンター側に開いた包材の棚（写真2）
+B(box(CW, .45, IZ1 - WT1, CX, 0, (WT1 + IZ1) / 2, 0x4a5259));
+box(CW, .45, .04, CX, .45, .05, 0x2f353a);
+B(box(CW, .45, .63, CX, .45, WT1 + .315, 0x6b737a));
+// ケース本体（両側から見える・フライヤー側から置ける）
+box(CW + .04, .05, IZ1 - WT1, CX, .9, (WT1 + IZ1) / 2, 0xd0d6db);
+box(CW, .025, IZ1 - WT1 - .06, CX, 1.285, (WT1 + IZ1) / 2, mat(0xdfe8ee, { transparent: true, opacity: .75 }));
+box(CW + .06, .05, IZ1 - WT1 + .03, CX, 1.6, (WT1 + IZ1) / 2, 0xe9edf0);
+for (const x of [CASE0 + .015, CASE1 - .015]) for (const z of [WT1 + .015, IZ1 - .015]) box(.03, .65, .03, x, .95, z, 0xc9d0d6);
+for (const x of [CASE0, CASE1]) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(IZ1 - WT1, .65), glassMat); sg.rotation.y = Math.PI / 2; put(sg, x, 1.27, (WT1 + IZ1) / 2); }
+{ const fg = new THREE.Mesh(new THREE.PlaneGeometry(CW, .68), glassMat); fg.rotation.x = -.16; put(fg, CX, 1.27, IZ1 + .03); }
+box(CW, .05, .03, CX, 1.55, WT1 + .015, 0xc9d0d6);                                   // フライヤー側の上の縁
+box(CW - .1, .012, .05, CX, 1.585, -.1, mat(0xfff0c0, { emissive: 0xffd080 }));
+box(CW - .1, .012, .05, CX, 1.27, -.1, mat(0xfff0c0, { emissive: 0xffc060 }));
+{ const lamp = new THREE.PointLight(0xffb060, 1.4, 2.6); lamp.position.set(CX, 1.5, -.1); scene.add(lamp); }
+
+/* ---- ケースの商品（縦に2列：手前＝古い／奥＝新しい） ---- */
+const FOOD = {
+  chicken: { name: "オリジナルチキン" }, biscuit: { name: "ビスケット" }, burger: { name: "バーガー" }, potS: { name: "ポテトS" },
+  nugget: { name: "ナゲット" }, twister: { name: "ツイスター" }, pie: { name: "チョコパイ" }, crispy: { name: "クリスピー" },
+  rawBiscuit: { name: "ビスケット（焼く前）" }, rawPie: { name: "パイ（焼く前）" }
+};
+const GEO = {
+  chick: new THREE.DodecahedronGeometry(.045, 0), bis: new THREE.CylinderGeometry(.036, .041, .042, 10),
+  bun: new THREE.SphereGeometry(.043, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), patty: new THREE.CylinderGeometry(.044, .044, .014, 10),
+  carton: new THREE.CylinderGeometry(.033, .025, .075, 8), fries: new THREE.BoxGeometry(.048, .035, .022), nug: new THREE.SphereGeometry(.021, 8, 6),
+  twist: new THREE.CylinderGeometry(.024, .024, .12, 8), pie: new THREE.BoxGeometry(.095, .022, .048), strip: new THREE.BoxGeometry(.08, .02, .03)
+};
+function foodMesh(key, cooked = true) {
+  let m;
+  switch (key) {
+    case "chicken": m = new THREE.Mesh(GEO.chick, M.chicken); m.scale.set(1.15, .75, 1.35); m.rotation.y = Math.random() * 6; m.position.y = .03; break;
+    case "biscuit": case "rawBiscuit": m = new THREE.Mesh(GEO.bis, key === "biscuit" ? M.biscuit : M.rawBiscuit); m.position.y = .021; break;
+    case "burger": { m = new THREE.Group(); const b = new THREE.Mesh(GEO.bun, M.bun); b.position.y = .02; const p = new THREE.Mesh(GEO.patty, M.patty); p.position.y = .016; const b2 = new THREE.Mesh(GEO.patty, M.bun); b2.position.y = .005; m.add(b, p, b2); break; }
+    case "potS": { m = new THREE.Group(); const c = new THREE.Mesh(GEO.carton, M.red); c.position.y = .038; const f = new THREE.Mesh(GEO.fries, M.fry); f.position.y = .085; m.add(c, f); break; }
+    case "nugget": m = new THREE.Mesh(GEO.nug, cooked ? M.nugget : M.nuggetRaw); m.scale.set(1.2, .6, 1); m.position.y = .013; break;
+    case "twister": m = new THREE.Mesh(GEO.twist, M.wrapW); m.rotation.z = Math.PI / 2; m.position.y = .024; break;
+    case "pie": case "rawPie": m = new THREE.Mesh(GEO.pie, key === "pie" ? M.pie : M.rawPie); m.position.y = .011; break;
+    case "crispy": m = new THREE.Mesh(GEO.strip, cooked ? M.crispy : M.crispyRaw); m.position.y = .01; m.rotation.y = jit(1); break;
+    default: m = new THREE.Mesh(GEO.bis, M.white);
+  }
+  return m;
 }
+function gridPos(n, w, d) {
+  const nz = n >= 6 ? 3 : n >= 2 ? 2 : 1, nx = Math.ceil(n / nz), out = [];
+  for (let i = 0; i < n; i++) { const ix = Math.floor(i / nz), iz = i % nz; out.push([(ix + .5) / nx * w - w / 2, (iz + .5) / nz * d - d / 2]); }
+  return out;
+}
+const SLOTS = [];
+const ROWZ = [.2, -.32];   // 手前（カウンター側）・奥（フライヤー側）
+function makeSlot(key, x, y, w, cap) {
+  const g = new THREE.Group(); g.position.set(x, y, 0); scene.add(g);
+  const s = { key, cap, rows: [0, 0], meshes: [[], []], g, name: FOOD[key].name };
+  ROWZ.forEach((rz, ri) => {
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(w, .014, .4), M.steel); tray.position.set(0, .007, rz); g.add(tray);
+    gridPos(cap, w - .05, .34).forEach(([px, pz]) => { const m = foodMesh(key); m.position.x += px; m.position.z += rz + pz; m.position.y += .014; g.add(m); s.meshes[ri].push(m); });
+  });
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(w, .25, 1.0), HIT); hit.position.set(0, .125, -.08); g.add(hit);
+  const lf = label(FOOD[key].name, w - .04, .055, { bg: "#2b1d16" }); lf.position.set(0, -.03, IZ1 + .005); g.add(lf);
+  const lb = label(FOOD[key].name, w - .04, .055, { bg: "#2b1d16" }); lb.position.set(0, -.03, WT1 - .005); lb.rotation.y = Math.PI; g.add(lb);
+  SLOTS.push(s); pick(g, { kind: "slot", slot: s, name: s.name });
+  return s;
+}
+function buildTier(list, y) {
+  const total = list.reduce((a, [, w]) => a + w, 0); let x = CX - total / 2;
+  for (const [key, w, cap] of list) { makeSlot(key, x + w / 2, y, w - .04, cap); x += w; }
+}
+// 上段：バーガー・ポテト・ナゲット・ツイスター・パイ　下段：ビスケット・チキン・チキン（写真2）
+buildTier([["burger", .48, 6], ["potS", .56, 8], ["nugget", .4, 10], ["twister", .44, 4], ["pie", .42, 6]], 1.31);
+buildTier([["biscuit", .7, 6], ["chicken", .78, 9], ["chicken", .78, 9]], .95);
+function showSlot(s) { s.meshes.forEach((ms, ri) => ms.forEach((m, i) => { m.visible = i < s.rows[ri]; })); }
+const slotTotal = key => SLOTS.filter(s => s.key === key).reduce((a, s) => a + s.rows[0] + s.rows[1], 0);
+function slotShift(s) { if (s.rows[0] === 0 && s.rows[1] > 0) { s.rows[0] = s.rows[1]; s.rows[1] = 0; } }
+function slotAdd(s, n) {   // 新しいのは奥へ（手前が空なら奥のを手前に寄せてから）
+  let putN;
+  if (s.rows[0] === 0 && s.rows[1] === 0) { putN = Math.min(s.cap, n); s.rows[0] = putN; }
+  else { slotShift(s); putN = Math.min(s.cap - s.rows[1], n); s.rows[1] += putN; }
+  showSlot(s); return putN;
+}
+function slotTakeOne(key) {   // 手前（古い方）から
+  const ss = SLOTS.filter(s => s.key === key); ss.forEach(slotShift);
+  const s = ss.find(s => s.rows[0] > 0); if (!s) return false;
+  s.rows[0]--; slotShift(s); showSlot(s); return true;
+}
+
+/* ---- 包材（本物っぽく紙を積む） ---- */
+function nestedBoxes(w, h, d, n, step) {
+  return inst(new THREE.BoxGeometry(w, h, d), [M.stripe, M.stripe, M.inner, M.white, M.stripe, M.stripe], n, (o, i) => { o.position.set(jit(.006), h / 2 + i * step, jit(.006)); o.rotation.y = jit(.04); });
+}
+function sheets(w, t, d, n, material, j, r) {
+  return inst(new THREE.BoxGeometry(w, t, d), material, n, (o, i) => { o.position.set(jit(j), t / 2 + i * t * 1.12, jit(j)); o.rotation.y = jit(r); });
+}
+const PACK = {
+  pieceBag: { name: "ピースバッグ", build: () => sheets(.13, .006, .2, 22, [M.white, M.white, M.stripe, M.white, M.white, M.white], .008, .06) },
+  miniBag: { name: "ミニバッグ", build: () => sheets(.17, .006, .24, 22, M.kraft, .008, .05) },
+  bonelessBag: { name: "ボーンレスバッグ", build: () => sheets(.1, .005, .15, 22, [M.white, M.white, M.stripe, M.white, M.white, M.white], .006, .06) },
+  snack: { name: "スナックBOX", build: () => nestedBoxes(.2, .065, .16, 7, .014) },
+  dinner: { name: "ディナーBOX", build: () => nestedBoxes(.23, .075, .18, 6, .015) },
+  parchment: { name: "パーチメント", build: () => sheets(.22, .0022, .19, 46, M.parch, .014, .09) },
+  barrel: { name: "バーレル", build: () => { const g = new THREE.Group(); g.add(inst(new THREE.CylinderGeometry(.12, .095, .2, 18, 1, true), M.stripeD, 5, (o, i) => { o.position.y = .1 + i * .035; })); const bt = new THREE.Mesh(new THREE.CircleGeometry(.095, 18), M.white); bt.rotation.x = -Math.PI / 2; bt.position.y = .002; g.add(bt); return g; } },
+  potpie: { name: "ポットパイBOX", build: () => inst(new THREE.BoxGeometry(.12, .05, .12), [M.white, M.white, M.inner, M.white, M.white, M.white], 6, (o, i) => { o.position.y = .025 + i * .012; }) },
+  wrap: { name: "ツイスター・チョコパイの包み", build: () => sheets(.18, .002, .18, 40, M.stripe, .01, .12) }
+};
+function packStack(key, x, y, z, ry, lblZ, usable = true) {
+  const p = PACK[key], g = new THREE.Group(); g.position.set(x, y, z); if (ry) g.rotation.y = ry;
+  g.add(p.build());
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(.24, .18, .22), HIT); hit.position.y = .09; g.add(hit);
+  if (lblZ != null) { const lb = label(p.name, .25, .05, { bg: "#ffd84d", fg: "#2a1d00" }); lb.position.set(0, -.03, lblZ); g.add(lb); }
+  scene.add(g);
+  return usable ? pick(g, { kind: "pack", key, name: p.name }) : g;
+}
+// カウンター側：ケースの下の棚にずらっと（写真2の並び）
+["pieceBag", "miniBag", "snack", "dinner", "parchment", "dinner", "snack", "miniBag", "pieceBag"].forEach((k, i) => packStack(k, CX + (i - 4) * .27, .45, .27, 0, .19));
+// 手に持ったとき・渡し台に置いたときの包材
+function packMesh(key) {
+  const g = new THREE.Group();
+  const bag = (w, h, d, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.y = h / 2; g.add(b); };
+  const open = (w, h, d) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [M.stripe, M.stripe, M.inner, M.white, M.stripe, M.stripe]); b.position.y = h / 2; g.add(b); };
+  switch (key) {
+    case "pieceBag": bag(.12, .16, .07, [M.stripe, M.stripe, M.white, M.white, M.stripe, M.stripe]); break;
+    case "miniBag": bag(.15, .19, .08, M.kraft); break;
+    case "bonelessBag": bag(.1, .13, .06, [M.stripe, M.stripe, M.white, M.white, M.stripe, M.stripe]); break;
+    case "snack": open(.2, .065, .16); break;
+    case "dinner": open(.23, .075, .18); break;
+    case "barrel": { const c = new THREE.Mesh(new THREE.CylinderGeometry(.12, .095, .2, 18, 1, true), M.stripeD); c.position.y = .1; g.add(c); break; }
+  }
+  return g;
+}
+
+// 左：コールスローの冷蔵庫＋バーレル（写真2）、その裏（フライヤー側）は包材の予備（写真4）
+B(box(CASE0 - XL, .9, IZ1 + .2, (XL + CASE0) / 2, 0, (IZ1 - .2) / 2, 0xcfd8de));
+put(label("コールスローの冷蔵庫", .6, .08, { bg: "#24333d" }), (XL + CASE0) / 2, .6, IZ1 + .005);
+packStack("barrel", -2.02, .9, .15, 0, null);
+packStack("bonelessBag", -1.74, .9, .28, 0, .13);
+B(box(CASE0 - XL, 1.15, -.2 - IZ0, (XL + CASE0) / 2, 0, (IZ0 - .2) / 2, 0xb9c0c7));
+put(label("包材の予備", .5, .08, { bg: "#3a2a22" }), (XL + CASE0) / 2, 1.0, IZ0 - .005, Math.PI);
+for (let i = 0; i < 3; i++) box(.18, .14, .16, -2.12 + i * .21, 1.15, -.55, i === 1 ? M.kraft : M.white);
+
+// 右：ドリンクサーバー（カウンター側）とバーガーをつくるところ（フライヤー側・スクショ653）
+B(box(IX1 - CASE1, 1.7, IZ1 + .25, (CASE1 + IX1) / 2, 0, (IZ1 - .25) / 2, 0x23272b));
+put(label("ドリンクサーバー", .8, .1, { bg: "#111" }), (CASE1 + IX1) / 2, 1.58, IZ1 + .005);
+["コーラ", "メロン", "ジンジャー", "オレンジ", "アイスティー", "コーヒー", "ウーロン茶", "ホット", "リッチ"].forEach((d, i) => put(label(d, .27, .1, { bg: "#1d4c7e" }), CASE1 + .2 + (i % 3) * .3, 1.38 - Math.floor(i / 3) * .13, IZ1 + .005));
+box(IX1 - CASE1 - .1, .03, .25, (CASE1 + IX1) / 2, .9, IZ1 + .12, 0x9aa3ab);
+["S", "M", "L"].forEach((s, i) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.036 + i * .006, .027 + i * .005, .2, 10), M.white); put(c, CASE1 + .22 + i * .17, .58, IZ1 + .12); });
+const burgerSt = new THREE.Group(); scene.add(burgerSt);
+{
+  const bx = (CASE1 + IX1) / 2, bz = (IZ0 - .25) / 2, bw = IX1 - CASE1;
+  B(box(bw, .9, -.25 - IZ0, bx, 0, bz, 0xaab2b9));
+  box(bw - .1, .03, .35, bx, 1.35, -.4, 0x9aa3ab); box(bw - .1, .03, .3, bx, 1.65, -.4, mat(0xffd9a0, { emissive: 0x663300 }));
+  for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(GEO.bun, M.bun); b.position.set(bx - .3 + i * .2, 1.38, -.42); scene.add(b); }
+  put(label("バーガーをつくるところ", .7, .09, { bg: "#3a2a22" }), bx, 1.55, -.25 - .004, Math.PI);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(bw, .22, -.25 - IZ0 + .04), HIT); hit.position.set(bx, 1.0, bz); burgerSt.add(hit);
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(bw - .2, .01, .5), M.steelD); pad.position.set(bx, .905, bz); burgerSt.add(pad);
+  pick(burgerSt, { kind: "burger", name: "バーガーをつくるところ" });
+}
+// フライヤー側の作業台（写真4・スクショ652）：下は冷蔵庫（バッター液つきのトレー）
+B(box(CW, .9, WT1 - IZ0, CX, 0, (IZ0 + WT1) / 2, 0xaeb6bd));
+{
+  const g = new THREE.Group(); scene.add(g);
+  const d1 = new THREE.Mesh(new THREE.BoxGeometry(.8, .55, .02), M.steel); d1.position.set(-1.1, .42, IZ0 - .012); g.add(d1);
+  const hd = new THREE.Mesh(new THREE.BoxGeometry(.5, .025, .03), M.dark); hd.position.set(-1.1, .66, IZ0 - .03); g.add(hd);
+  const lb = label("作業台下の冷蔵庫（バッター液トレー）", .76, .07, { bg: "#24333d" }); lb.position.set(-1.1, .52, IZ0 - .024); lb.rotation.y = Math.PI; g.add(lb);
+  pick(g, { kind: "batter", name: "作業台下の冷蔵庫（バッター液つきトレー）" });
+  box(.8, .55, .02, -.2, .15, IZ0 - .012, M.steel); box(.5, .025, .03, -.2, .66, IZ0 - .03, M.dark);
+}
+// 作業台の上、ケースの根元に並ぶ包材（写真4）
+packStack("pieceBag", .02, .9, -.69, Math.PI, null);
+packStack("parchment", .27, .9, -.69, Math.PI, null);
+packStack("potpie", .5, .9, -.69, Math.PI, null, false);
+packStack("wrap", .74, .9, -.7, Math.PI, null, false);
+
+/* ---- 奥の列（写真4・写真5）：冷蔵庫・オーブン・トレー置き場・ポテト詰め・フライヤー1・2・冷蔵庫・WC ---- */
+solid(XL, XR, ZB, BZ1); solid(.35, 1.55, BZ1, LEDGE);
+function unitLabel(text, x, y, w) { put(label(text, w, .08, { bg: "#2b2b2b" }), x, y, BZ1 + .006); }
+function drawer(kind, key, name, x, y, w, h, color) {
+  const g = new THREE.Group(); scene.add(g);
+  const d = new THREE.Mesh(new THREE.BoxGeometry(w, h, .03), mat(color || 0xe8ecef)); d.position.set(x, y, BZ1 + .015); g.add(d);
+  const hd = new THREE.Mesh(new THREE.BoxGeometry(w * .6, .025, .03), M.dark); hd.position.set(x, y + h / 2 - .05, BZ1 + .04); g.add(hd);
+  const lb = label(name, w * .9, .07, { bg: "#24333d" }); lb.position.set(x, y - .03, BZ1 + .032); g.add(lb);
+  return pick(g, { kind, key, name });
+}
+// 冷蔵庫（パイ・ビスケット）…オーブンのとなり
+B(box(-1.65 - XL - .02, 1.85, BD, (XL - 1.65) / 2, 0, BZC, 0xdfe4e8));
+drawer("frz", "biscuit", "ビスケット（冷蔵）", (XL - 1.65) / 2, 1.15, .52, .36);
+drawer("frz", "pie", "パイ（冷凍）", (XL - 1.65) / 2, .7, .52, .36);
+unitLabel("冷蔵庫", (XL - 1.65) / 2, 1.6, .4);
+// オーブン6段
+const OVX = -1.3;
+B(box(.68, 1.75, .03, OVX, 0, ZB + .015, 0x8e979f)); B(box(.03, 1.75, BD, OVX - .325, 0, BZC, 0x8e979f)); B(box(.03, 1.75, BD, OVX + .325, 0, BZC, 0x8e979f));
+box(.68, .25, BD, OVX, 0, BZC, 0x8e979f); box(.68, .2, BD, OVX, 1.55, BZC, 0x7c858c);
+const ovenG = new THREE.Group(); scene.add(ovenG);
+const OVEN = { tiers: Array(6).fill(null), meshes: [] };
+for (let i = 0; i < 6; i++) {
+  const y = 1.37 - i * .21;
+  box(.6, .012, BD - .08, OVX, y, BZC, M.steelD);
+  const tg = new THREE.Group(); tg.position.set(OVX, y + .012, BZC + .05); scene.add(tg); OVEN.meshes.push(tg);
+  put(label(`${i + 1}段`, .1, .05, { bg: "#333" }), OVX - .27, y + .09, BZ1 + .02);
+}
+{ const door = new THREE.Mesh(new THREE.PlaneGeometry(.62, 1.28), glassMat); door.position.set(OVX, .25 + .65, BZ1 + .01); scene.add(door);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(.66, 1.3, .05), HIT); hit.position.set(OVX, .9, BZ1 + .03); ovenG.add(hit);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(.66, .04, .04), M.steel); fr.position.set(OVX, .27, BZ1 + .02); ovenG.add(fr);
+  pick(ovenG, { kind: "oven", name: "オーブン6段" }); }
+const ovenLb = dynLabel(.3, .09); put(ovenLb, OVX + .1, 1.66, BZ1 + .006);
+unitLabel("オーブン", OVX - .2, 1.66, .2);
+// トレー置き場（上の棚にきれいなトレー）
+B(box(.48, .9, BD, -.7, 0, BZC, 0xb9c0c7));
+box(.48, .02, .3, -.7, 1.22, ZB + .15, M.steel);
+const trayStackG = new THREE.Group(); scene.add(trayStackG);
+trayStackG.add(inst(new THREE.BoxGeometry(.42, .018, .28), M.steel, 7, (o, i) => o.position.set(-.7 + jit(.01), 1.25 + i * .022, ZB + .16)));
+{ const hit = new THREE.Mesh(new THREE.BoxGeometry(.48, .22, .32), HIT); hit.position.set(-.7, 1.32, ZB + .16); trayStackG.add(hit); }
+pick(trayStackG, { kind: "trayStack", name: "トレー（きれいなの）" });
+unitLabel("トレー置き場", -.7, .82, .42);
+// ポテトを詰めるところ（窪み：揚げたポテトをバーッと出す）
+const WELL = { n: 0, heap: null };
+B(box(.8, .72, BD, -.05, 0, BZC, 0xc9cfd5));
+box(.8, .2, .05, -.05, .72, BZ1 - .025, M.steel); box(.8, .2, .05, -.05, .72, ZB + .025, M.steel);
+box(.05, .2, BD, -.425, .72, BZC, M.steel); box(.05, .2, BD, .325, .72, BZC, M.steel); box(.05, .2, BD, .07, .72, BZC, M.steel);
+box(.5, .01, BD - .1, -.18, .73, BZC, mat(0xd8dde2));
+{ const hp = box(.28, .01, BD - .1, .2, .9, BZC, M.steel); void hp; }
+box(.6, .06, .3, -.15, 1.55, BZC, mat(0x6b737a)); box(.5, .015, .22, -.15, 1.545, BZC, mat(0xffb070, { emissive: 0xff6a00 }));
+const wellG = new THREE.Group(); scene.add(wellG);
+WELL.heap = new THREE.Mesh(new THREE.SphereGeometry(.2, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.fry); WELL.heap.scale.set(1.1, .01, .7); WELL.heap.position.set(-.18, .74, BZC); wellG.add(WELL.heap);
+{ const hit = new THREE.Mesh(new THREE.BoxGeometry(.48, .22, BD - .06), HIT); hit.position.set(-.18, .84, BZC); wellG.add(hit); }
+pick(wellG, { kind: "well", name: "ポテトを詰めるところ" });
+const potPackG = new THREE.Group(); scene.add(potPackG);
+potPackG.add(inst(new THREE.CylinderGeometry(.033, .025, .075, 8), M.red, 9, (o, i) => o.position.set(.2 + jit(.004), .94 + i * .014, BZC + .05)));
+potPackG.add(inst(new THREE.CylinderGeometry(.033, .025, .075, 8), M.red, 6, (o, i) => o.position.set(.2 + jit(.004), .94 + i * .014, BZC - .14)));
+{ const hit = new THREE.Mesh(new THREE.BoxGeometry(.22, .22, .5), HIT); hit.position.set(.2, 1.0, BZC); potPackG.add(hit); }
+pick(potPackG, { kind: "potPack", name: "ポテトの包材" });
+unitLabel("ポテト（窪みに出して包材に詰める）", -.05, .66, .76);
+// フライヤー1・2（下にタイマー、前に一時置きの台、上に網かごと揚げ網）
+const FRY = {};
+function makeFryer(id, name, x0, x1) {
+  const cx = (x0 + x1) / 2, w = x1 - x0 - .02;
+  B(box(w, .78, BD, cx, 0, BZC, 0x6b737a));
+  box(w, .14, .05, cx, .78, BZ1 - .025, M.steelD); box(w, .14, .05, cx, .78, ZB + .025, M.steelD);
+  box(.04, .14, BD, x0 + .03, .78, BZC, M.steelD); box(.04, .14, BD, x1 - .03, .78, BZC, M.steelD);
+  const oil = new THREE.Mesh(new THREE.PlaneGeometry(w - .08, BD - .1), M.oil); oil.rotation.x = -Math.PI / 2; oil.position.set(cx, .86, BZC); scene.add(oil);
+  const g = new THREE.Group(); scene.add(g);
+  const content = new THREE.Group(); g.add(content);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(w, .18, BD - .04), HIT); hit.position.set(cx, .89, BZC); g.add(hit);
+  pick(g, { kind: "fryer", id, name });
+  // タイマー（フライヤーの下）
+  const tg = new THREE.Group(); scene.add(tg);
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(.36, .13, .02), M.dark); panel.position.set(cx, .66, BZ1 + .011); tg.add(panel);
+  const btn = new THREE.Mesh(new THREE.BoxGeometry(.06, .05, .02), mat(0x2e7d32)); btn.position.set(cx + .13, .64, BZ1 + .025); tg.add(btn);
+  const lb = dynLabel(.22, .07); lb.position.set(cx - .05, .665, BZ1 + .023); tg.add(lb);
+  pick(tg, { kind: "fryTimer", id, name: name + "のタイマー" });
+  put(label(name, .4, .09, { bg: "#2b2b2b" }), cx, 2.02, ZB + .556);
+  FRY[id] = { id, name, cx, w, baskets: [], crispy: [], pushed: false, debris: 0, timer: null, lb, content, root: g };
+}
+makeFryer("fryer1", "フライヤー1", .35, .95); makeFryer("fryer2", "フライヤー2", .95, 1.55);
+box(1.2, .45, .55, .95, 1.85, ZB + .275, 0x9aa3ab);   // フード
+// フライヤー前の一時置きの台
+box(1.2, .03, LEDGE - BZ1, .95, .5, (BZ1 + LEDGE) / 2, M.steel);
+box(1.2, .5, .03, .95, 0, LEDGE - .015, 0x5b6168);
+// 網かご・揚げ網をかけるところ（油を切るところ）
+box(1.2, .02, .02, .95, 1.32, ZB + .08, M.steel);
+const rackG = new THREE.Group(); scene.add(rackG);
+for (let i = 0; i < 3; i++) { const b = basketMesh(null); b.rotation.x = Math.PI / 2.3; b.position.set(.5 + i * .27, 1.2, ZB + .12); rackG.add(b); }
+{ const hit = new THREE.Mesh(new THREE.BoxGeometry(.8, .3, .2), HIT); hit.position.set(.77, 1.18, ZB + .14); rackG.add(hit); }
+pick(rackG, { kind: "rack", name: "網かご（揚げカゴ）" });
+const skimG = new THREE.Group(); scene.add(skimG);
+{ const s = skimMesh(); s.rotation.x = Math.PI / 2.2; s.position.set(1.38, 1.12, ZB + .1); skimG.add(s);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(.2, .36, .16), HIT); hit.position.set(1.38, 1.14, ZB + .12); skimG.add(hit); }
+pick(skimG, { kind: "skim", name: "揚げ網" });
+// 冷蔵庫（ポテト・ナゲット・クリスピー）
+B(box(.73, 1.9, BD, 1.925, 0, BZC, 0xdfe4e8));
+drawer("frz", "potato", "冷凍ポテト", 1.925, 1.25, .62, .34);
+drawer("frz", "nugget", "冷凍ナゲット", 1.925, .86, .62, .34);
+drawer("frz", "crispy", "冷凍クリスピー", 1.925, .47, .62, .34);
+unitLabel("冷蔵庫", 1.925, 1.7, .4);
+// WC（ウォーマーキャビネット）：チキンは奥（ゲームでは使わないスペース）で焼いて、定期的にここに入る
+const WC = { trays: 2, meshes: [] };
+{
+  const cx = 2.7, w = .78;
+  B(box(w, 1.6, .03, cx, 0, ZB + .015, 0xcfd5da)); B(box(.03, 1.6, BD, cx - w / 2 + .015, 0, BZC, 0xcfd5da)); B(box(.03, 1.6, BD, cx + w / 2 - .015, 0, BZC, 0xcfd5da));
+  box(w, .2, BD, cx, 0, BZC, 0xcfd5da); box(w, .1, BD, cx, 1.5, BZC, 0xb9c0c7);
+  for (let i = 0; i < 4; i++) {
+    const y = 1.22 - i * .3; box(w - .06, .012, BD - .06, cx, y, BZC, M.steelD);
+    const tg = new THREE.Group(); tg.position.set(cx, y + .012, BZC + .05); scene.add(tg);
+    tg.add(new THREE.Mesh(new THREE.BoxGeometry(.5, .014, .36), M.steel));
+    gridPos(9, .45, .3).forEach(([px, pz]) => { const m = foodMesh("chicken"); m.position.x += px; m.position.z += pz; m.position.y += .01; tg.add(m); });
+    WC.meshes.push(tg);
+  }
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(w - .04, 1.2), new THREE.MeshLambertMaterial({ color: 0xffe0b0, transparent: true, opacity: .2, side: THREE.DoubleSide, depthWrite: false }));
+  door.position.set(cx, .85, BZ1 + .01); scene.add(door);
+  const g = new THREE.Group(); scene.add(g);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(w, 1.25, .05), HIT); hit.position.set(cx, .85, BZ1 + .03); g.add(hit);
+  pick(g, { kind: "wc", name: "WC（ウォーマーキャビネット）" });
+  put(label("WC（ウォーマーキャビネット）", .7, .07, { bg: "#2b2b2b" }), cx, 1.55, BZ1 + .006);
+  const wl = new THREE.PointLight(0xffa040, .6, 1.2); wl.position.set(cx, 1.0, BZC); scene.add(wl);
+}
+function showWC() { WC.meshes.forEach((m, i) => { m.visible = i < WC.trays; }); }
+
+// 壁の時計（タイマーを押さなくても針を見れば管理できる）
+const clockG = new THREE.Group(); clockG.position.set(-.05, 2.12, ZB + .03); scene.add(clockG);
+{
+  const face = new THREE.Mesh(new THREE.CircleGeometry(.17, 40), new THREE.MeshBasicMaterial({ map: cvTex(256, 256, (g) => {
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = "#222"; g.stroke();
+    g.fillStyle = "#222"; g.font = "bold 30px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2; const r0 = i % 5 ? 112 : 102; g.lineWidth = i % 5 ? 2 : 5; g.beginPath(); g.moveTo(128 + Math.sin(a) * r0, 128 - Math.cos(a) * r0); g.lineTo(128 + Math.sin(a) * 120, 128 - Math.cos(a) * 120); g.stroke(); }
+    for (let h = 1; h <= 12; h++) { const a = h / 12 * Math.PI * 2; g.fillText(String(h), 128 + Math.sin(a) * 82, 128 - Math.cos(a) * 82); }
+  }) }));
+  clockG.add(face);
+}
+function hand3(len, wid, color, z) { const geo = new THREE.BoxGeometry(wid, len, .004); geo.translate(0, len / 2 - .015, 0); const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color })); m.position.z = z; clockG.add(m); return m; }
+const hHand = hand3(.09, .012, 0x111111, .004), mHand = hand3(.13, .008, 0x111111, .007), sHand = hand3(.15, .003, 0xc8102e, .01);
+let clock0 = 11 * 3600;
+
+/* ---- 置き場（網かご・トレーを一旦置く） ---- */
+const SPOTS = [];
+function makeSpot(id, name, x, y, z, w, d) {
+  const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(w, .006, d), M.steelD); pad.position.y = .003; g.add(pad);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(w, .14, d), HIT); hit.position.y = .07; g.add(hit);
+  const holder = new THREE.Group(); holder.position.y = .006; g.add(holder);
+  const s = { id, name, item: null, g, holder }; SPOTS.push(s);
+  pick(g, { kind: "spot", spot: s, name }); return s;
+}
+makeSpot("trayP", "トレー置き場", -.7, .9, BZC + .05, .46, .5);
+makeSpot("ledge1", "フライヤー前の台（左）", .65, .53, (BZ1 + LEDGE) / 2, .56, .3);
+makeSpot("ledge2", "フライヤー前の台（右）", 1.25, .53, (BZ1 + LEDGE) / 2, .56, .3);
+makeSpot("work1", "作業台（左）", -1.25, .9, (IZ0 + WT1) / 2 - .03, .55, .38);
+makeSpot("work2", "作業台（右）", -.62, .9, (IZ0 + WT1) / 2 - .03, .55, .38);
+function refreshSpot(s) {
+  s.holder.clear();
+  if (s.item) { const m = itemMesh(s.item); s.holder.add(m); setRoot(m, s.g); }
+}
+
+/* ---- 天井から吊るした注文ディスプレイ（カウンター向き・フライヤー向き、同じ表示） ---- */
+const bcv = document.createElement("canvas"); bcv.width = 1024; bcv.height = 256;
+const btex = new THREE.CanvasTexture(bcv); btex.colorSpace = THREE.SRGBColorSpace;
+const DZ = (IZ0 + IZ1) / 2;
+for (const [ry, dz] of [[0, .025], [Math.PI, -.025]]) { const scr = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .55), new THREE.MeshBasicMaterial({ map: btex })); put(scr, CX, 2.17, DZ + dz, ry); }
+box(2.3, .63, .04, CX, 1.855, DZ, 0x111111);
+for (const x of [CX - .9, CX + .9]) box(.03, .22, .03, x, 2.48, DZ, 0x333333);
+
+/* ====================== 手（左右で2つまで。トレーは両手） ====================== */
+const BOTH = { t: "both" };
+const TWO = { tray: 1, btray: 1 };
+const H = { L: null, R: null };
+const BAG = { potato: "冷凍ポテト", nugget: "冷凍ナゲット", crispy: "冷凍クリスピー", biscuit: "ビスケット（冷蔵）", pie: "パイ（冷凍）" };
+const twoHeld = () => (H.L === BOTH ? H.R : null);
+const findHeld = pred => { for (const h of ["R", "L"]) if (H[h] && H[h] !== BOTH && pred(H[h])) return h; return null; };
+function give(it, quiet) {
+  if (TWO[it.t]) { if (H.L || H.R) { if (!quiet) say("in", `${itemName(it)}は両手で持つ`, "両手を空けてから"); return false; } H.R = it; H.L = BOTH; return true; }
+  const pref = it.t === "pack" || it.t === "potpack" ? ["L", "R"] : ["R", "L"];
+  for (const h of pref) if (!H[h]) { H[h] = it; return true; }
+  if (!quiet) say("in", "両手がふさがっている", "いらない物を戻すか、右下のボタンで手を空に"); return false;
+}
+function itemName(it) {
+  switch (it.t) {
+    case "pack": { const inside = Object.entries(it.items).map(([k, n]) => `${FOOD[k].name}${n}`).join("・"); return `${PACK[it.key].name}${it.parch ? `（パーチメント${it.parch}）` : ""}${inside ? "：" + inside : "（空）"}`; }
+    case "food": return `${FOOD[it.key].name} ×${it.n}`;
+    case "basket": return `網かご（${it.c ? (it.fried ? "揚げた" : "") + BAG[it.c].replace(it.fried ? "冷凍" : "", "") : "空"}）`;
+    case "bag": return BAG[it.key];
+    case "btray": return `バッター液トレー（${it.n ? `クリスピー${it.n}個${it.coated ? "・バッター済" : ""}` : "空"}）`;
+    case "tray": return `トレー（${it.key ? FOOD[it.key].name + " ×" + it.n : "空"}）`;
+    case "skim": return "揚げ網";
+    case "potpack": return it.full ? "ポテトS（詰めた）" : "ポテトの包材（空）";
+  }
+  return "?";
+}
+function basketMesh(c, fried) {
+  const g = new THREE.Group();
+  const geo = new THREE.BoxGeometry(.22, .11, .2);
+  const wire = new THREE.LineSegments(new THREE.EdgesGeometry(geo), M.wire); wire.position.y = .055; g.add(wire);
+  const grid = new THREE.Mesh(new THREE.BoxGeometry(.22, .11, .2), new THREE.MeshLambertMaterial({ color: 0x8a9096, wireframe: true })); grid.position.y = .055; g.add(grid);
+  const hd = new THREE.Mesh(new THREE.BoxGeometry(.025, .02, .22), M.dark); hd.position.set(0, .1, .2); g.add(hd);
+  if (c) {
+    const m = c === "potato" ? (fried ? M.fry : M.fryRaw) : (fried ? M.nugget : M.nuggetRaw);
+    const pile = inst(c === "potato" ? new THREE.BoxGeometry(.012, .012, .07) : new THREE.SphereGeometry(.02, 6, 4), m, c === "potato" ? 40 : 14,
+      o => { o.position.set(jit(.18), .02 + Math.random() * .06, jit(.16)); o.rotation.set(jit(1), jit(3), jit(1)); });
+    g.add(pile);
+  }
+  return g;
+}
+function skimMesh() {
+  const g = new THREE.Group();
+  const net = new THREE.Mesh(new THREE.CircleGeometry(.08, 14), new THREE.MeshLambertMaterial({ color: 0x8a9096, wireframe: true, side: THREE.DoubleSide })); net.rotation.x = -Math.PI / 2; g.add(net);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(.08, .005, 4, 18), M.steelD); rim.rotation.x = Math.PI / 2; g.add(rim);
+  const hd = new THREE.Mesh(new THREE.BoxGeometry(.015, .015, .3), M.steelD); hd.position.set(0, 0, .22); g.add(hd);
+  return g;
+}
+function trayMesh(it) {
+  const g = new THREE.Group();
+  const t = new THREE.Mesh(new THREE.BoxGeometry(.42, .02, .3), M.steel); t.position.y = .01; g.add(t);
+  if (it.t === "btray") { const b = new THREE.Mesh(new THREE.BoxGeometry(.39, .012, .27), M.batter); b.position.y = .022; g.add(b); }
+  const key = it.t === "btray" ? (it.n ? "crispy" : null) : it.key;
+  if (key) {
+    const n = it.t === "btray" ? it.n : it.n;
+    gridPos(Math.min(n, 16), .36, .24).forEach(([px, pz]) => { const m = foodMesh(key, it.t !== "btray"); if (it.t === "btray") m.material = it.coated ? M.batter : M.crispyRaw; m.position.x += px; m.position.z += pz; m.position.y += .02; g.add(m); });
+  }
+  return g;
+}
+function itemMesh(it) {
+  const g = new THREE.Group();
+  switch (it.t) {
+    case "pack": g.add(packMesh(it.key)); break;
+    case "food": for (let i = 0; i < Math.min(it.n, 4); i++) { const m = foodMesh(it.key); m.position.x += (i % 2 - .5) * .06; m.position.z += (Math.floor(i / 2) - .5) * .06; g.add(m); } break;
+    case "basket": g.add(basketMesh(it.c, it.fried)); break;
+    case "bag": { const m = new THREE.Mesh(new THREE.BoxGeometry(.16, .06, .22), mat(it.key === "biscuit" || it.key === "pie" ? 0xd9c9a8 : 0x9ec7e8, { transparent: true, opacity: .9 })); m.position.y = .03; g.add(m);
+      const lb = label(BAG[it.key], .15, .04, { bg: "#24333d" }); lb.rotation.x = -Math.PI / 2; lb.position.y = .061; g.add(lb); break; }
+    case "btray": case "tray": g.add(trayMesh(it)); break;
+    case "skim": g.add(skimMesh()); break;
+    case "potpack": { const m = foodMesh("potS"); if (!it.full) m.children[1].visible = false; g.add(m); break; }
+  }
+  return g;
+}
+// 手の見た目（右手・左手・両手）
+const handR = new THREE.Group(), handL = new THREE.Group(), handB = new THREE.Group();
+camera.add(handR, handL, handB); handB.position.set(0, -.3, -.5);
+function armMesh() {
+  const g = new THREE.Group();
+  const a = new THREE.Mesh(new THREE.BoxGeometry(.085, .085, .34), mat(0xf1c9a5)); a.position.set(0, -.06, .14); a.rotation.x = .3;
+  const s = new THREE.Mesh(new THREE.BoxGeometry(.095, .095, .16), mat(0x2b2b2b)); s.position.set(0, -.1, .28); s.rotation.x = .3; g.add(a, s); return g;
+}
+const armR = armMesh(), armL = armMesh(); handR.add(armR); handL.add(armL);
 function refreshHand() {
-  if (heldMesh) { handGroup.remove(heldMesh); heldMesh = null; }
-  if (held) {
-    if (held.kind === "raw" || held.kind === "cooked") { heldMesh = new THREE.Mesh(new THREE.BoxGeometry(.16, .06, .12), mat(held.kind === "raw" ? RAW[held.key].color : 0xb0601e)); }
-    else if (held.kind === "food") { const f = FOOD[held.key]; heldMesh = new THREE.Mesh(held.key === "chicken" ? new THREE.DodecahedronGeometry(.06, 0) : new THREE.BoxGeometry(.09, .06, .09), mat(f.color)); }
-    else { const p = PACK[held.key]; heldMesh = new THREE.Mesh(new THREE.BoxGeometry(...p.size.map(v => v * .7)), mat(p.color)); }
-    heldMesh.position.set(0, .02, 0); handGroup.add(heldMesh);
+  for (const g of [handR, handL, handB]) for (const c of [...g.children]) if (c !== armR && c !== armL) g.remove(c);
+  const tw = twoHeld();
+  if (tw) { handR.position.set(.2, -.3, -.5); handL.position.set(-.2, -.3, -.5); handR.rotation.y = .5; handL.rotation.y = -.5; const m = itemMesh(tw); m.scale.setScalar(.8); handB.add(m); }
+  else {
+    handR.position.set(.3, -.28, -.55); handL.position.set(-.3, -.28, -.55); handR.rotation.y = 0; handL.rotation.y = 0;
+    if (H.R) { const m = itemMesh(H.R); m.scale.setScalar(.8); m.position.y = .02; handR.add(m); }
+    if (H.L) { const m = itemMesh(H.L); m.scale.setScalar(.8); m.position.y = .02; handL.add(m); }
   }
-  $("#hand").textContent = heldText();
+  armL.visible = !!H.L;
+  $("#hand").textContent = tw ? `両手：${itemName(tw)}` : `左手：${H.L ? itemName(H.L) : "なし"}　右手：${H.R ? itemName(H.R) : "なし"}`;
 }
-const $ = s => document.querySelector(s);
+
+/* ====================== 声（左下）・メッセージ・音 ====================== */
+function say(kind, t, sub) {
+  const d = document.createElement("div"); d.className = "m " + kind; d.innerHTML = t + (sub ? `<small>${sub}</small>` : "");
+  const bx = $("#msg"); bx.appendChild(d); while (bx.children.length > 2) bx.firstChild.remove(); setTimeout(() => d.remove(), kind === "ng" ? 3000 : 2000);
+}
+function chat(who, text) {
+  const d = document.createElement("div"); d.className = "cl"; d.innerHTML = `<b>&lt;${who}&gt;</b> ${text}`;
+  const bx = $("#chat"); bx.appendChild(d); while (bx.children.length > 8) bx.firstChild.remove();
+  setTimeout(() => d.classList.add("fade"), 10000); setTimeout(() => d.remove(), 11000);
+}
+let AC = null;
+function audio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; } return AC; }
+function beep(freq, dur, type, vol, when) {
+  const ac = AC; if (!ac || ac.state !== "running") return;
+  const t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || "square"; o.frequency.value = freq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .07, t + .005); g.gain.setValueAtTime(vol || .07, t + dur - .01); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+}
+// タイマーごとに少しずつ違う音
+const TONE = {
+  fryer1: () => { beep(1046, .09); beep(1046, .09, "square", .07, .14); },
+  fryer2: () => { beep(880, .09); beep(880, .09, "square", .07, .14); beep(880, .09, "square", .07, .28); },
+  oven: () => { beep(698, .16, "triangle", .12); beep(523, .2, "triangle", .12, .2); },
+  hold: () => { beep(1568, .3, "sine", .08); beep(1175, .12, "sine", .08, .38); },
+  pi: () => beep(2093, .06, "square", .05)
+};
+// 鳴っているタイマー：音＋光（ラベル点滅・♪が跳ねる・右上に表示）
+const noteTex = cvTex(64, 64, g => { g.fillStyle = "#ffd200"; g.font = "bold 56px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.strokeStyle = "#000"; g.lineWidth = 4; g.strokeText("♪", 32, 34); g.fillText("♪", 32, 34); });
+const ALARMS = [];
+function alarm(id, name, tone, x, y, z) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: noteTex, depthTest: false })); sp.scale.set(.16, .16, 1); sp.position.set(x, y, z); sp.visible = false; scene.add(sp);
+  const lt = new THREE.PointLight(0xffa000, 0, 1.4); lt.position.set(x, y - .1, z + .15); scene.add(lt);
+  const a = { id, name, tone, sp, lt, y, ringing: false, last: 0 }; ALARMS.push(a); return a;
+}
+FRY.fryer1.alarm = alarm("fryer1", "フライヤー1", TONE.fryer1, FRY.fryer1.cx, .95, BZ1 + .05);
+FRY.fryer2.alarm = alarm("fryer2", "フライヤー2", TONE.fryer2, FRY.fryer2.cx, .95, BZ1 + .05);
+OVEN.alarm = alarm("oven", "オーブン", TONE.oven, OVX, 1.85, BZ1 + .05);
+// ケースのフライヤー側についたポテトのタイマー（揚がったら自動スタート）
+const CASE_T = { end: null };
+const caseTG = new THREE.Group(); scene.add(caseTG);
+{ const b = new THREE.Mesh(new THREE.BoxGeometry(.2, .1, .03), M.dark); b.position.set(.62, 1.47, WT1 - .03); caseTG.add(b);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(.24, .14, .06), HIT); hit.position.copy(b.position); caseTG.add(hit); }
+const caseLb = dynLabel(.17, .06); caseLb.rotation.y = Math.PI; caseLb.position.set(.62, 1.475, WT1 - .047); caseTG.add(caseLb);
+pick(caseTG, { kind: "caseTimer", name: "ポテトのタイマー（10分）" });
+CASE_T.alarm = alarm("hold", "ポテト10分", TONE.hold, .62, 1.68, WT1 - .1);
 
 /* ====================== 注文とルール（現場メモ） ====================== */
-// 写真4の表：OR 1〜2 ピースバッグ／3〜4 スナック／5〜6 ディナー／8〜10 バーレル。ビスケ 1〜3 ピースバッグ／4〜6 スナック
+// OR 1〜2 ピースバッグ／3〜4 スナック／5〜6 ディナー／8〜10 バーレル。ビスケ 1〜3 ピースバッグ／4〜6 スナック
 const RULE = {
   chicken: [["pieceBag", 1, 2], ["snack", 3, 4], ["dinner", 5, 6], ["barrel", 8, 10]],
   biscuit: [["pieceBag", 1, 3], ["snack", 4, 6], ["dinner", 7, 10]],
-  burger: [["miniBag", 1, 2]], potS: [["miniBag", 1, 4]], pie: [["miniBag", 1, 4]], twister: [["miniBag", 1, 2]]
+  burger: [["miniBag", 1, 2]], potS: [["miniBag", 1, 4]], pie: [["miniBag", 1, 4]], twister: [["miniBag", 1, 2]], nugget: [["bonelessBag", 5, 5]]
 };
 const BOXES = { snack: 1, dinner: 1, barrel: 3 };   // 箱にはパーチメント（バーレルは3枚）
 const rightPack = (key, n) => (RULE[key].find(([, a, b]) => n >= a && n <= b) || [])[0];
-let order = null, orderNo = 100, score = 0, streak = 0;
+let order = null, orderNo = 100, role = "pack", started = false;
 const queue = [];
 function makeOrder() {
-  const opts = [["chicken", [1, 2, 3, 4, 5, 6, 8, 10]], ["biscuit", [1, 2, 3, 4, 5, 6]], ["burger", [1, 2]], ["potS", [1, 2, 3, 4]], ["pie", [1, 2, 3]]];
+  const opts = [["chicken", [1, 2, 3, 4, 5, 6, 8, 10]], ["chicken", [1, 2, 3]], ["biscuit", [1, 2, 3, 4, 5, 6]], ["burger", [1, 2]], ["potS", [1, 2, 3, 4]], ["pie", [1, 2, 3]], ["twister", [1, 2]], ["nugget", [5]]];
   const [key, ns] = opts[Math.floor(Math.random() * opts.length)];
-  const n = ns[Math.floor(Math.random() * ns.length)];
-  return { no: ++orderNo, key, n };
+  return { no: ++orderNo, key, n: ns[Math.floor(Math.random() * ns.length)] };
 }
-const orderText = o => `${FOOD[o.key].name} ${o.key === "chicken" ? o.n + "ピース" : "×" + o.n}`;
+const orderText = o => `${FOOD[o.key].name} ${o.key === "chicken" || o.key === "nugget" ? o.n + "ピース" : "×" + o.n}`;
 function newOrder() {
-  while (queue.length < 3) queue.push(makeOrder());
+  while (queue.length < 3) { const o = makeOrder(); queue.push(o); if (started && role === "pack") chat("レジ", `${o.no}番、${orderText(o)} お願いします`); }
   order = queue[0];
   if (role !== "fry") $("#order").innerHTML = `注文 <b>${order.no}</b>　テイクアウト<br><b>${orderText(order)}</b>`;
   drawBoards();
 }
-// 天井から吊るした注文ディスプレイ（カウンター向き・フライヤー向きの2枚、同じ表示）
-const bcv = document.createElement("canvas"); bcv.width = 1024; bcv.height = 256;
-const btex = new THREE.CanvasTexture(bcv); btex.colorSpace = THREE.SRGBColorSpace;
-for (const [ry, dz] of [[0, .03], [Math.PI, -.03]]) {
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.2, .8), new THREE.MeshBasicMaterial({ map: btex }));
-  scr.position.set(0, 2.35, IZ + dz); scr.rotation.y = ry; scene.add(scr);
-}
-box(3.35, .9, .04, 0, 1.9, IZ, 0x111111);
-for (const x of [-1.2, 1.2]) box(.03, .25, .03, x, 2.8, IZ, 0x333333);
 function drawBoards() {
   const g = bcv.getContext("2d");
   g.fillStyle = "#08111c"; g.fillRect(0, 0, 1024, 256);
@@ -402,64 +726,384 @@ function drawBoards() {
   });
   btex.needsUpdate = true;
 }
-function checkHandoff() {
-  if (!held) return say("in", "手に何も持っていません");
-  if (held.kind === "food") return say("ng", "包材に入れてから渡す", `${FOOD[held.key].name}は${PACK[rightPack(held.key, held.n) || "pieceBag"].name}など`);
-  const items = held.items, keys = Object.keys(items);
-  const want = rightPack(order.key, order.n);
-  const errs = [];
-  if (keys.length !== 1 || keys[0] !== order.key || items[order.key] !== order.n) errs.push(`中身は ${FOOD[order.key].name} ${order.n}個`);
-  if (held.key !== want) errs.push(`${FOOD[order.key].name} ${order.n}個は ${PACK[want].name}`);
-  if (BOXES[held.key] && held.parch < BOXES[held.key]) errs.push(`箱にはパーチメント${BOXES[held.key] > 1 ? "（バーレルは3〜4枚）" : ""}`);
-  if (errs.length) { streak = 0; say("ng", "違います", errs.join("／")); return; }
-  streak++; score += 100 * Math.min(3, 1 + Math.floor(streak / 3) * .5);
-  say("ok", `${order.no}番 提供！`, "「お待たせいたしました。ありがとうございました」");
-  // 渡し台にしばらく置いておく
-  const m = new THREE.Mesh(new THREE.BoxGeometry(...PACK[held.key].size), mat(PACK[held.key].color)); m.position.set(-4.2 + Math.random() * 1.6, .97 + PACK[held.key].size[1] / 2, CZ); scene.add(m); setTimeout(() => scene.remove(m), 6000);
-  held = null; refreshHand(); updateScore(); queue.shift(); newOrder();
-}
-function updateScore() { $("#score").innerHTML = `${Math.round(score)}点${streak >= 3 ? `<br><span style="color:#ff9f43;font-size:13px">コンボ${streak}</span>` : ""}`; }
-function say(kind, t, sub) {
-  const d = document.createElement("div"); d.className = "m " + kind; d.innerHTML = t + (sub ? `<small>${sub}</small>` : "");
-  const box = $("#msg"); box.appendChild(d); while (box.children.length > 2) box.firstChild.remove(); setTimeout(() => d.remove(), kind === "ng" ? 3200 : 1800);
-}
 
-/* ====================== タップで取る・入れる ====================== */
+/* ====================== タップしたときの動き ====================== */
+const FRY_ONLY = { fryer: 1, fryTimer: 1, frz: 1, batter: 1, rack: 1, skim: 1, well: 1, potPack: 1, oven: 1, trayStack: 1, wc: 1, burger: 1, caseTimer: 1, spot: 1 };
+const ACT = {};
+// --- パッキング ---
+ACT.pack = info => {
+  if (role === "fry") return say("in", `${info.name}（パッキングの人が使う）`);
+  if (info.key === "parchment") {
+    const bh = findHeld(x => x.t === "pack" && BOXES[x.key]);
+    if (!bh) return say("in", "パーチメントは箱を持ってからタップ", "スナックBOX・ディナーBOX・バーレル");
+    const p = H[bh]; if (Object.keys(p.items).length) return say("in", "パーチメントは先に敷く");
+    if (p.parch >= (p.key === "barrel" ? 4 : 2)) return say("in", "もう敷いてある");
+    p.parch++; return;
+  }
+  const fh = findHeld(x => x.t === "food");
+  if (fh) {
+    if (BOXES[info.key]) return say("ng", "箱にはパーチメントを先に", "箱を取って → パーチメント → 商品");
+    const f = H[fh]; H[fh] = { t: "pack", key: info.key, parch: 0, items: { [f.key]: f.n } }; return;
+  }
+  give({ t: "pack", key: info.key, parch: 0, items: {} });
+};
+function slotPack(s) {
+  slotShift(s);
+  if (s.rows[0] <= 0) return say("ng", `${s.name}がない`, "フライヤーの人が補充するのを待つ");
+  const ph = findHeld(x => x.t === "pack");
+  if (ph) {
+    const other = ph === "L" ? "R" : "L";
+    if (H[other]) return say("in", "トング用に片手を空ける");
+    const p = H[ph];
+    if (BOXES[p.key] && p.parch < BOXES[p.key]) return say("ng", "箱にはパーチメントを先に", "パーチメントをタップ");
+    p.items[s.key] = (p.items[s.key] || 0) + 1;
+  } else {
+    const fh = findHeld(x => x.t === "food" && x.key === s.key);
+    if (fh) H[fh].n++; else if (!give({ t: "food", key: s.key, n: 1 })) return;
+  }
+  s.rows[0]--; slotShift(s); showSlot(s);
+}
+ACT.handoff = () => {
+  if (role === "fry") return say("in", "商品渡しはレジの人");
+  const hs = ["L", "R"].filter(h => H[h] && H[h] !== BOTH && H[h].t === "pack");
+  if (!hs.length) { const fh = findHeld(x => x.t === "food"); return fh ? say("ng", "包材に入れてから渡す", `${FOOD[H[fh].key].name}は${PACK[rightPack(H[fh].key, H[fh].n) || "pieceBag"].name}など`) : say("in", "手に包材を持っていない"); }
+  const h = hs.find(h => H[h].items[order.key]) || hs.find(h => Object.keys(H[h].items).length) || hs[0];
+  const p = H[h], keys = Object.keys(p.items), want = rightPack(order.key, order.n), errs = [];
+  if (keys.length !== 1 || keys[0] !== order.key || p.items[order.key] !== order.n) errs.push(`中身は ${orderText(order)}`);
+  if (p.key !== want) errs.push(`${orderText(order)}は ${PACK[want].name}`);
+  if (BOXES[p.key] && p.parch < BOXES[p.key]) errs.push(`箱にはパーチメント${BOXES[p.key] > 1 ? "（バーレルは3〜4枚）" : ""}`);
+  if (errs.length) return say("ng", "違います", errs.join("／"));
+  const m = packMesh(p.key); m.position.set(-.35 + Math.random() * .7, .02, jit(.2)); handoff.add(m); setTimeout(() => handoff.remove(m), 6000);
+  H[h] = null; say("ok", `${order.no}番 できた`);
+  chat("レジ", `${order.no}番でお待ちのお客様、お待たせいたしました。ありがとうございました`);
+  queue.shift(); newOrder();
+};
+// --- フライヤー：冷蔵庫・網かご・揚げ網・トレー ---
+ACT.frz = info => {
+  const hb = findHeld(x => x.t === "bag" && x.key === info.key);
+  if (hb) { H[hb] = null; return say("in", `${BAG[info.key]}を冷蔵庫に戻した`); }
+  if (give({ t: "bag", key: info.key })) say("in", `${BAG[info.key]}を取った`, info.key === "crispy" ? "置いたバッター液トレーをタップで入れる（最大8個）" : info.key === "biscuit" || info.key === "pie" ? "置いたトレーをタップで並べる" : "置いた網かごをタップで入れる");
+};
+ACT.rack = () => {
+  const hb = findHeld(x => x.t === "basket");
+  if (hb) { if (H[hb].c) return say("in", "中身を出してから戻す"); H[hb] = null; return say("in", "網かごを戻した"); }
+  if (give({ t: "basket", c: null, fried: false })) say("in", "網かごを取った", "作業台かトレー置き場に置いてから、冷凍ポテト／ナゲットを入れる");
+};
+ACT.skim = () => {
+  const hs = findHeld(x => x.t === "skim");
+  if (hs) { H[hs] = null; return say("in", "揚げ網を戻した"); }
+  if (give({ t: "skim" })) say("in", "揚げ網を取った", "フライヤーをタップ：揚げカスを取る／クリスピーを端に寄せる");
+};
+ACT.batter = () => {
+  const tw = twoHeld();
+  if (tw && tw.t === "btray") { H.L = H.R = null; return say("in", "バッター液トレーを片づけた"); }
+  if (give({ t: "btray", n: 0, coated: false })) say("in", "バッター液つきのトレーを取った", "フライヤー前の台かトレー置き場に置く");
+};
+ACT.trayStack = () => {
+  const tw = twoHeld();
+  if (tw && tw.t === "tray") { if (tw.key) return say("in", "中身を出してから戻す"); H.L = H.R = null; return say("in", "トレーを戻した"); }
+  if (give({ t: "tray", key: null, n: 0 })) say("in", "トレーを取った", "クリスピーを上げる／ビスケット・パイを並べる／ナゲットを出す");
+};
+ACT.potPack = () => {
+  const hp = findHeld(x => x.t === "potpack" && !x.full);
+  if (hp) { H[hp] = null; return say("in", "包材を戻した"); }
+  if (give({ t: "potpack", full: false })) say("in", "ポテトの包材を取った", "窪みをタップ：右手のトングで詰める");
+};
+ACT.spot = info => {
+  const s = info.spot, it = s.item, tw = twoHeld();
+  const changed = () => { refreshSpot(s); };
+  if (!it) {
+    if (tw) { s.item = tw; H.L = H.R = null; return changed(); }
+    const h = findHeld(x => x.t === "basket") || findHeld(x => x.t === "potpack") || findHeld(() => true);
+    if (!h) return say("in", `${s.name}（空き）`, "持っている物を置ける");
+    s.item = H[h]; H[h] = null; return changed();
+  }
+  if (it.t === "basket") {
+    const hb = findHeld(x => x.t === "bag" && (x.key === "potato" || x.key === "nugget"));
+    if (hb && !it.c) { it.c = H[hb].key; it.fried = false; changed(); return say("ok", `網かごに${BAG[it.c]}を入れた`, "袋は冷蔵庫に戻す → 網かごをフライヤーへ"); }
+    if (hb) return say("in", "網かごはもう入っている");
+  }
+  if (it.t === "tray") {
+    const hb = findHeld(x => x.t === "bag" && (x.key === "biscuit" || x.key === "pie"));
+    if (hb) {
+      const k = H[hb].key === "biscuit" ? "rawBiscuit" : "rawPie";
+      if (it.key) return say("in", "トレーはもう使っている");
+      it.key = k; it.n = 6; changed(); return say("ok", `トレーに${FOOD[k].name}を6個並べた`, "袋は冷蔵庫に戻す → トレーをオーブンへ");
+    }
+    const hk = findHeld(x => x.t === "basket" && x.fried && x.c === "nugget");
+    if (hk) {
+      if (it.key && it.key !== "nugget") return say("in", "別の物が乗っている");
+      it.key = "nugget"; it.n = Math.min(20, it.n + 10); H[hk].c = null; H[hk].fried = false; changed(); return say("ok", "ナゲットをトレーに出した", "トレーを両手で持ってケースのナゲットへ");
+    }
+    const hp = findHeld(x => x.t === "potpack" && x.full);
+    if (hp) {
+      if (it.key && it.key !== "potS") return say("in", "別の物が乗っている");
+      if (it.n >= 8) return say("in", "トレーがいっぱい");
+      it.key = "potS"; it.n++; H[hp] = null; changed(); return say("ok", `ポテトSをトレーに乗せた（${it.n}）`);
+    }
+  }
+  if (it.t === "btray") {
+    const hb = findHeld(x => x.t === "bag" && x.key === "crispy");
+    if (hb) { if (it.n >= 8) return say("in", "最大8個"); it.n = 8; it.coated = false; changed(); return say("ok", "トレーに冷凍クリスピーを8個入れた", "袋は冷蔵庫に戻す → もう一度タップでバッター液につける"); }
+    if (it.n > 0 && !it.coated) { if (H.L && H.R) return say("in", "片手を空けてバッター液につける"); it.coated = true; changed(); return say("ok", "バッター液につけた", "トレーを両手で持ってフライヤーへ（静かに・バラけさす）"); }
+  }
+  if (give(it)) { s.item = null; changed(); }
+};
+// --- フライヤー本体 ---
+const loadsOf = f => [...f.baskets, ...f.crispy];
+function fryerDesc(f) {
+  const a = [];
+  if (f.baskets.length) a.push(`網かご${f.baskets.length}（${f.baskets.map(b => b.c === "potato" ? "ポテト" : "ナゲット").join("・")}）`);
+  if (f.crispy.length) a.push(`クリスピー${f.crispy.reduce((s, c) => s + c.n, 0)}${f.pushed ? "（寄せた）" : ""}`);
+  if (f.debris >= 2) a.push("揚げカスあり");
+  return a.join("・") || "空き";
+}
+function refreshFryer(f) {
+  const c = f.content; c.clear();
+  const z = BZC;
+  f.baskets.forEach((b, i) => { const m = basketMesh(b.c, gnow() - b.tIn >= b.dur); m.position.set(f.cx + (i ? .13 : -.13), .79, z); c.add(m); });
+  const W = f.w - .12, D = BD - .16;
+  f.crispy.forEach((ld, li) => {
+    const x0 = li === 0 ? (f.pushed ? -W / 2 : -W / 2) : -W / 2 + W * .36, x1 = li === 0 ? (f.pushed ? -W / 2 + W * .34 : W / 2) : W / 2;
+    gridPos(ld.n, x1 - x0, D).forEach(([px, pz]) => { const m = foodMesh("crispy", gnow() - ld.tIn > ld.dur * .5); m.position.set(f.cx + (x0 + x1) / 2 + px, .855, z + pz); c.add(m); });
+  });
+  for (let i = 0; i < Math.min(12, f.debris * 3); i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.012, .004, .01), M.patty); m.position.set(f.cx + Math.sin(i * 7.3) * W * .45, .862, z + Math.cos(i * 3.1) * D * .45); c.add(m); }
+  setRoot(c, f.root);
+}
+function clearTimerIfDone(f) { if (f.timer && !loadsOf(f).some(l => l.timed)) f.timer = null; }
+ACT.fryer = info => {
+  const f = FRY[info.id], now = gnow(), tw = twoHeld();
+  const done = l => now - l.tIn >= l.dur;
+  const hb = findHeld(x => x.t === "basket" && x.c && !x.fried);
+  if (hb) {
+    if (f.crispy.length) return say("ng", "クリスピーが入っている", "網かごはもう一つのフライヤーへ");
+    if (f.baskets.length >= 2) return say("ng", "揚げカゴは一度に2つまで");
+    const b = H[hb]; H[hb] = null;
+    f.baskets.push({ c: b.c, tIn: now, dur: DUR[b.c], timed: false }); f.debris++; refreshFryer(f);
+    return say("ok", `${f.name}に${b.c === "potato" ? "ポテト" : "ナゲット"}を入れた`, "下のタイマーを押す（押さなくても時計を見ればOK）");
+  }
+  if (tw && tw.t === "btray" && tw.n > 0) {
+    if (!tw.coated) return say("ng", "バッター液につけてから", "置いてタップでつける");
+    if (f.baskets.length) return say("ng", "網かごが入っている", "クリスピーはもう一つのフライヤーへ");
+    if (f.crispy.length >= 2) return say("ng", "もういっぱい（16個まで）");
+    if (f.crispy.length === 1 && !f.pushed) return say("ng", "先に入れたクリスピーを揚げ網で端に寄せて固定してから", "揚げ網はフライヤーの上");
+    f.crispy.push({ n: tw.n, tIn: now, dur: DUR.crispy, timed: false }); tw.n = 0; tw.coated = false; f.debris++; refreshFryer(f);
+    return say("ok", "クリスピーを静かに入れた（同じ所に入れずバラけさす）", "入れ終わったらタイマーをピ。トレーは片づける");
+  }
+  const hs = findHeld(x => x.t === "skim");
+  if (hs) {
+    if (f.crispy.length === 1 && !f.pushed && !done(f.crispy[0])) { f.pushed = true; refreshFryer(f); return say("ok", "揚げ網でクリスピーを端に寄せて固定した", "空いたところにもう8個入れられる"); }
+    if (f.debris > 0) { f.debris = 0; refreshFryer(f); return say("ok", "揚げカスを取った"); }
+    return say("in", "揚げカスはない");
+  }
+  const bi = f.baskets.findIndex(done);
+  if (bi >= 0) {
+    if (H.L && H.R) return say("in", "揚がった！", "片手を空けて網かごを上げる");
+    const b = f.baskets.splice(bi, 1)[0]; give({ t: "basket", c: b.c, fried: true }, true); clearTimerIfDone(f); refreshFryer(f);
+    return say("ok", `${b.c === "potato" ? "ポテト" : "ナゲット"}を上げた（油を切る）`, b.c === "potato" ? "ポテトを詰めるところ（窪み）にバーッと出す" : "置いたトレーをタップで出す");
+  }
+  const ci = f.crispy.findIndex(done);
+  if (ci >= 0) {
+    if (!(tw && tw.t === "tray" && (!tw.key || tw.key === "crispy"))) return say("in", "クリスピーが揚がった", "きれいなトレーを両手で持ってきて上げる");
+    const ld = f.crispy.splice(ci, 1)[0]; if (!f.crispy.length) f.pushed = false;
+    tw.key = "crispy"; tw.n += ld.n; clearTimerIfDone(f); refreshFryer(f);
+    return say("ok", `クリスピー${ld.n}個を上げた`, "バーガーをつくるところへ持っていく");
+  }
+  const ls = loadsOf(f);
+  if (ls.length) return say("in", `${f.name}：${fryerDesc(f)}`, `入れてから ${mmss(now - Math.min(...ls.map(l => l.tIn)))}（タイマーか時計で見る）`);
+  say("in", `${f.name}は空き`, "網かごでポテト・ナゲット／バッター液トレーでクリスピー");
+};
+ACT.fryTimer = info => {
+  const f = FRY[info.id], now = gnow();
+  if (f.timer && now >= f.timer.end) { f.timer = null; loadsOf(f).forEach(l => { if (l.timed) l.timed = "ack"; }); return say("in", "タイマーを止めた"); }
+  const ls = loadsOf(f).filter(l => !l.timed);
+  if (!ls.length) return say("in", f.timer ? `タイマー 残り${mmss(f.timer.end - now)}` : "タイマー：入れてから押す");
+  ls.forEach(l => { l.timed = true; });
+  const dur = Math.max(...ls.map(l => l.dur));
+  f.timer = { end: now + dur }; TONE.pi(); say("ok", "ピッ（タイマー開始）", mmss(dur));
+};
+ACT.well = () => {
+  const hb = findHeld(x => x.t === "basket" && x.c === "potato" && x.fried);
+  if (hb) { WELL.n = Math.min(24, WELL.n + 8); H[hb].c = null; H[hb].fried = false; showWell(); return say("ok", "ポテトをバーッと出した", "網かごを戻す → 包材を取って右手のトングで詰める"); }
+  const hx = findHeld(x => x.t === "basket" && x.c); if (hx) return say("ng", H[hx].fried ? "ここはポテト用" : "まだ揚げていない");
+  const hp = findHeld(x => x.t === "potpack" && !x.full);
+  if (hp) {
+    if (H[hp === "L" ? "R" : "L"]) return say("in", "右手でトングを使うので片手を空ける");
+    if (WELL.n <= 0) return say("in", "ポテトがない", "揚げたポテトの網かごを持ってきて出す");
+    WELL.n--; H[hp].full = true; showWell(); return say("ok", "ポテトSを詰めた", "ケースのポテトへ（両手で2つまで）");
+  }
+  say("in", `ポテトを詰めるところ（${WELL.n}個分）`, WELL.n ? "右の包材を取って詰める" : "揚げたポテトの網かごを持ってきてバーッと出す");
+};
+function showWell() { WELL.heap.scale.y = Math.max(.01, Math.min(1, WELL.n / 16)) * .55; WELL.heap.visible = WELL.n > 0; }
+ACT.oven = () => {
+  const tw = twoHeld(), now = gnow();
+  if (tw && tw.t === "tray" && (tw.key === "rawBiscuit" || tw.key === "rawPie")) {
+    const pref = tw.key === "rawPie" ? [1, 0, 2, 3, 4, 5] : [0, 2, 3, 4, 5, 1];   // ホットパイは2段目
+    const i = pref.find(i => !OVEN.tiers[i]);
+    if (i === undefined) return say("ng", "オーブンがいっぱい");
+    OVEN.tiers[i] = { key: tw.key === "rawPie" ? "pie" : "biscuit", n: tw.n, tIn: now, dur: OVEN_DUR[tw.key], ack: false };
+    H.L = H.R = null; refreshOven(); return say("ok", `オーブン${i + 1}段目に入れた`, `タイマー自動 ${mmss(OVEN_DUR[tw.key])}`);
+  }
+  const i = OVEN.tiers.findIndex(t => t && now - t.tIn >= t.dur);
+  if (i >= 0) {
+    if (H.L || H.R) { OVEN.tiers.forEach(t => { if (t && now - t.tIn >= t.dur) t.ack = true; }); return say("in", "焼けた！（音を止めた）", "両手を空けてトレーごと取り出す"); }
+    const t = OVEN.tiers[i]; OVEN.tiers[i] = null; give({ t: "tray", key: t.key, n: t.n }); refreshOven();
+    return say("ok", `${FOOD[t.key].name}が焼けた`, "ケースへ（新しいのは奥）");
+  }
+  const busy = OVEN.tiers.map((t, i) => t ? `${i + 1}段${FOOD[t.key].name} あと${mmss(t.dur - (now - t.tIn))}` : "").filter(Boolean);
+  say("in", busy.length ? busy.join("／") : "オーブンは空き", "トレーにビスケット・パイを並べて入れる");
+};
+function refreshOven() {
+  OVEN.meshes.forEach((g, i) => {
+    g.clear(); const t = OVEN.tiers[i]; if (!t) return;
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(.42, .02, .3), M.steel));
+    const baked = gnow() - t.tIn >= t.dur * .6;
+    gridPos(t.n, .36, .24).forEach(([px, pz]) => { const m = foodMesh(baked ? t.key : t.key === "pie" ? "rawPie" : "rawBiscuit"); m.position.x += px; m.position.z += pz; m.position.y += .02; g.add(m); });
+  });
+}
+ACT.wc = () => {
+  const tw = twoHeld();
+  if (tw && tw.t === "tray" && tw.key === "chicken" && WC.trays < 4) { WC.trays++; H.L = H.R = null; showWC(); return say("in", "WCに戻した"); }
+  if (H.L || H.R) return say("in", `WC：チキン ${WC.trays}トレー`, "両手を空けてトレーごと取る");
+  if (!WC.trays) return say("in", "WCにチキンがない", "奥でチキンを焼いている（定期的に入る）");
+  WC.trays--; showWC(); give({ t: "tray", key: "chicken", n: 9 }); say("ok", "チキンのトレーを取った", "ケースのチキンへ（新しいのは奥）");
+};
+ACT.burger = () => {
+  const tw = twoHeld();
+  if (tw && tw.t === "tray" && tw.key === "crispy") { const n = tw.n; BURGER.crispy += n; tw.key = null; tw.n = 0; chat("バーガー担当", `クリスピー${n}本ありがとう！ツイスター作るね`); BURGER.asked = false; return say("ok", "クリスピーをバーガー担当に渡した", "空のトレーはトレー置き場へ"); }
+  say("in", `バーガーをつくるところ（クリスピー ${BURGER.crispy}本）`, "揚げたクリスピーはここへ");
+};
+ACT.caseTimer = () => {
+  const now = gnow();
+  if (CASE_T.end && now >= CASE_T.end) { CASE_T.end = null; return say("in", "タイマーを止めた", "10分たったポテトは廃棄して揚げ直す"); }
+  say("in", CASE_T.end ? `ポテト：揚がってから ${mmss(now - (CASE_T.end - HOLD))}` : "ポテトのタイマー", "揚がったら自動でスタート（10分以内に提供）");
+};
+ACT.slot = info => {
+  const s = info.slot;
+  if (role === "pack") return slotPack(s);
+  const tw = twoHeld();
+  if (tw && tw.t === "tray") {
+    if (!tw.key) return say("in", "トレーが空");
+    if (tw.key !== s.key) return say("ng", `${FOOD[tw.key].name}は${s.name}の場所じゃない`, tw.key === "crispy" ? "クリスピーはバーガーをつくるところへ" : tw.key.startsWith("raw") ? "まだ焼いていない" : "");
+    const n = slotAdd(s, tw.n); if (!n) return say("in", "そこはいっぱい");
+    tw.n -= n; if (!tw.n) tw.key = null;
+    return say("ok", `${s.name}を${n}個ケースに入れた`, `新しいのは奥へ（カウンターは手前の古い方から取る）${tw.n ? "／残り" + tw.n : "／空のトレーはトレー置き場へ"}`);
+  }
+  const pps = ["L", "R"].filter(h => H[h] && H[h] !== BOTH && H[h].t === "potpack" && H[h].full);
+  if (pps.length) {
+    if (s.key !== "potS") return say("ng", "ポテトはポテトの場所へ");
+    let n = 0; for (const h of pps) if (slotAdd(s, 1)) { H[h] = null; n++; }
+    return n ? say("ok", `ポテトS ${n}個ケースに入れた`) : say("in", "そこはいっぱい");
+  }
+  say("in", `${s.name}：手前${s.rows[0]}・奥${s.rows[1]}`, "揚げた・焼いたトレーを持ってきて入れる");
+};
 function interact(info) {
   if (!info) return;
-  if (info.kind === "handoff") return checkHandoff();
-  if (info.kind === "food" && role === "fry") return restock(info);
-  if (FRY_KINDS[info.kind]) return role === "fry" ? fryInteract(info) : say("in", "そこはフライヤーの人の担当", "チキンがなければケースに補充されるのを待つ");
-  if (info.kind === "food") {
-    const g = info.pile;
-    if (g.userData.stock <= 0) return say("ng", `${info.name}がない`, "フライヤーの人が揚げています（少し待つ）");
-    g.userData.stock--; showPile(g);
-    if (!held) { held = { kind: "food", key: info.key, n: 1 }; }
-    else if (held.kind === "food") { if (held.key !== info.key) return say("in", "別の商品は一度に持てない", "手を空にするか、包材に入れてから"); held.n++; }
-    else {   // 包材を持っている → 中に入れる
-      if (BOXES[held.key] && held.parch < BOXES[held.key]) return say("ng", "箱にはパーチメントを先に", "包材の棚のパーチメントをタップ");
-      held.items[info.key] = (held.items[info.key] || 0) + 1;
-    }
-    return refreshHand();
+  audio();
+  if (role === "pack" && FRY_ONLY[info.kind]) say("in", "そこはフライヤーの人の担当", "ケースに補充されるのを待つ");
+  else if (ACT[info.kind]) ACT[info.kind](info);
+  refreshHand();
+}
+
+/* ====================== 自動の人たち・タイマー ====================== */
+const BURGER = { crispy: 0, asked: false };
+const PEND = {};
+let tAcc = { chick: 0, pack: 0, burger: 0, fill: 0 }, flash = false;
+const KEYS = [...new Set(SLOTS.map(s => s.key))];
+function tick() {
+  if (!started) return;
+  const now = gnow(); flash = !flash;
+  // フライヤー
+  for (const f of Object.values(FRY)) {
+    for (const b of f.baskets) if (b.c === "potato" && !b.hold && now - b.tIn >= b.dur) { b.hold = true; CASE_T.end = b.tIn + b.dur + HOLD; refreshFryer(f); }
+    for (const b of f.baskets) if (!b.shown && now - b.tIn >= b.dur) { b.shown = true; refreshFryer(f); }
+    for (const c of f.crispy) if (!c.shown && now - c.tIn >= c.dur * .5) { c.shown = true; refreshFryer(f); }
+    const ring = !!(f.timer && now >= f.timer.end);
+    f.alarm.ringing = ring;
+    f.lb.set(f.timer ? mmss(f.timer.end - now) : "--:--", ring ? (flash ? "#c8102e" : "#ffb300") : "#111", ring ? "#fff" : "#ff5a36");
   }
-  if (info.kind === "pack") {
-    if (info.key === "parchment") {
-      if (held && held.kind === "pack" && BOXES[held.key]) { if (Object.keys(held.items).length) return say("in", "パーチメントは先に敷く"); held.parch++; return refreshHand(); }
-      return say("in", "パーチメントは箱を持ってからタップ", "スナックBOX・ディナーBOX・バーレル");
+  // オーブン（入れたら自動でタイマー）
+  const ot = OVEN.tiers.map((t, i) => t && { i, left: t.dur - (now - t.tIn), t }).filter(Boolean);
+  OVEN.alarm.ringing = ot.some(o => o.left <= 0 && !o.t.ack);
+  const nx = ot.sort((a, b) => a.left - b.left)[0];
+  ovenLb.set(nx ? (nx.left > 0 ? `${nx.i + 1}段 ${mmss(nx.left)}` : `${nx.i + 1}段 焼けた`) : "--:--", OVEN.alarm.ringing ? (flash ? "#c8102e" : "#ffb300") : "#111", OVEN.alarm.ringing ? "#fff" : "#ff5a36");
+  if (ot.some(o => !o.t.baked && now - o.t.tIn >= o.t.dur * .6)) { ot.forEach(o => { if (now - o.t.tIn >= o.t.dur * .6) o.t.baked = true; }); refreshOven(); }
+  // ポテトのタイマー（ケース・フライヤー側）
+  if (CASE_T.end) { const left = CASE_T.end - now; CASE_T.alarm.ringing = left <= 0; caseLb.set(left > 0 ? mmss(left) : "10:00経過", left <= 0 ? (flash ? "#c8102e" : "#ffb300") : "#111", left <= 0 ? "#fff" : "#4fd16a"); }
+  else { CASE_T.alarm.ringing = false; caseLb.set("10:00", "#111", "#555"); }
+  // 鳴らす
+  const tr = performance.now();
+  ALARMS.forEach((a, i) => { if (a.ringing && tr - a.last > 1100 + i * 90) { a.last = tr; a.tone(); } });
+  $("#alarms").innerHTML = ALARMS.filter(a => a.ringing).map(a => `<span>🔔 ${a.name}</span>`).join("");
+  // チキン担当：奥で焼いて、定期的にWCへ
+  tAcc.chick += .25;
+  if (tAcc.chick >= 45) { tAcc.chick = 0; if (WC.trays < 4) { WC.trays++; showWC(); chat("チキン担当", "チキン上がりました！WC入れまーす"); } }
+  // バーガー担当：バーガーは自分で作る／ツイスターはクリスピーがいる
+  tAcc.burger += .25;
+  if (tAcc.burger >= 5) {
+    tAcc.burger = 0;
+    if (slotTotal("burger") < 3) { slotAdd(SLOTS.find(s => s.key === "burger"), 6); chat("バーガー担当", "バーガー入れまーす"); }
+    if (slotTotal("twister") <= 1) {
+      if (role === "pack" || BURGER.crispy >= 2) { const k = role === "pack" ? 3 : Math.min(3, Math.floor(BURGER.crispy / 2)); if (role === "fry") BURGER.crispy -= k * 2; slotAdd(SLOTS.find(s => s.key === "twister"), k); chat("バーガー担当", "ツイスター入れまーす"); }
+      else if (!BURGER.asked) { BURGER.asked = true; chat("バーガー担当", "クリスピーもうないよー！揚げてー"); }
     }
-    if (!held) { held = { kind: "pack", key: info.key, parch: 0, items: {} }; return refreshHand(); }
-    if (held.kind === "food") {   // 食べ物を持って包材をタップ → その包材に入る
-      if (BOXES[info.key]) return say("ng", "箱にはパーチメントを先に", "箱を取って → パーチメント → チキン");
-      held = { kind: "pack", key: info.key, parch: 0, items: { [held.key]: held.n } }; return refreshHand();
-    }
-    return say("in", "もう包材を持っています", "右下のボタンで手を空にできる");
   }
+  if (role === "pack") {
+    // フライヤーの人（自動）：減ったら揚げて奥に入れる
+    tAcc.fill += .25;
+    if (tAcc.fill >= 1) {
+      tAcc.fill = 0;
+      for (const k of KEYS) {
+        if (k === "burger" || k === "twister") continue;
+        if (slotTotal(k) <= 2 && !PEND[k]) PEND[k] = tr + 6000 + Math.random() * 6000;
+        if (PEND[k] && tr >= PEND[k]) {
+          PEND[k] = 0; const s = SLOTS.filter(s => s.key === k).sort((a, b) => (a.rows[0] + a.rows[1]) - (b.rows[0] + b.rows[1]))[0];
+          slotAdd(s, s.cap); chat("フライヤー", `${FOOD[k].name}、奥に入れまーす`);
+        }
+      }
+    }
+  } else {
+    // パッキングの人（自動）：注文どおりにケースの手前から取っていく
+    tAcc.pack += .25;
+    if (tAcc.pack >= 7) {
+      tAcc.pack = 0;
+      const o = queue[0];
+      if (slotTotal(o.key) >= o.n) {
+        for (let i = 0; i < o.n; i++) slotTakeOne(o.key);
+        if (Math.random() < .5) chat("カウンター", `${o.no}番できました！`);
+        queue.shift(); newOrder();
+      } else if (!o.shout) { o.shout = true; chat("カウンター", `${FOOD[o.key].name}足りない！`); }
+    }
+    $("#order").innerHTML = "ケースの在庫<br>" + KEYS.map(k => { const n = slotTotal(k); return `<span style="color:${n <= 2 ? "#ff6b6b" : "#fff"}">${FOOD[k].name} ${n}</span>`; }).join("　");
+  }
+}
+setInterval(tick, 250);
+
+/* ====================== プレイヤー ====================== */
+const P = { x: -.3, z: 1.05, yaw: 0, pitch: -.45, r: .28 };   // カウンターとケースの間（ケースの方を向く）
+function collide(nx, nz) {
+  for (const s of solids) {
+    const cx = Math.max(s.x0, Math.min(nx, s.x1)), cz = Math.max(s.z0, Math.min(nz, s.z1));
+    const dx = nx - cx, dz = nz - cz, d2 = dx * dx + dz * dz;
+    if (d2 < P.r * P.r) {
+      if (d2 > 1e-9) { const d = Math.sqrt(d2), push = P.r - d; nx += dx / d * push; nz += dz / d * push; }
+      else {
+        const opts = [[s.x0 - P.r, nz], [s.x1 + P.r, nz], [nx, s.z0 - P.r], [nx, s.z1 + P.r]];
+        opts.sort((a, b) => Math.hypot(a[0] - nx, a[1] - nz) - Math.hypot(b[0] - nx, b[1] - nz)); [nx, nz] = opts[0];
+      }
+    }
+  }
+  return [nx, nz];
+}
+function movePlayer(dx, dz) {   // 小さく分けて動かして、すり抜けを防ぐ
+  const steps = Math.ceil(Math.hypot(dx, dz) / .04) || 1;
+  for (let i = 0; i < steps; i++) { [P.x, P.z] = collide(P.x + dx / steps, P.z + dz / steps); [P.x, P.z] = collide(P.x, P.z); }
 }
 
 /* ====================== 操作（スマホ：スティック＋スライド＋タップ） ====================== */
 const stick = $("#stick"), knob = $("#knob");
 let stickId = null, sx = 0, sy = 0, mvx = 0, mvy = 0;
-const looks = new Map();   // 視点用の指（pointerId → 情報）
+const looks = new Map();
 renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
 stick.addEventListener("pointerdown", e => { stickId = e.pointerId; const r = stick.getBoundingClientRect(); sx = r.left + r.width / 2; sy = r.top + r.height / 2; stick.setPointerCapture(e.pointerId); stickMove(e); e.stopPropagation(); });
 stick.addEventListener("pointermove", e => { if (e.pointerId === stickId) stickMove(e); });
@@ -479,29 +1123,50 @@ renderer.domElement.addEventListener("pointermove", e => {
 });
 const lookEnd = e => {
   const L = looks.get(e.pointerId); if (!L) return; looks.delete(e.pointerId);
-  if (Math.hypot(e.clientX - L.x0, e.clientY - L.y0) < 12 && performance.now() - L.t < 350) interact(target && target.userData.pick);   // タップ
+  if (Math.hypot(e.clientX - L.x0, e.clientY - L.y0) < 12 && performance.now() - L.t < 350) interact(target && target.userData.pick);
 };
 renderer.domElement.addEventListener("pointerup", lookEnd); renderer.domElement.addEventListener("pointercancel", e => looks.delete(e.pointerId));
-$("#drop").addEventListener("pointerdown", e => { e.stopPropagation(); held = null; refreshHand(); });
+$("#drop").addEventListener("pointerdown", e => {
+  e.stopPropagation();
+  if (twoHeld()) H.L = H.R = null; else if (H.R) H.R = null; else H.L = null;
+  refreshHand();
+});
+$("#swap").addEventListener("pointerdown", e => { e.stopPropagation(); if (!twoHeld()) { [H.L, H.R] = [H.R, H.L]; refreshHand(); } });
 const keys = {}; addEventListener("keydown", e => keys[e.code] = true); addEventListener("keyup", e => keys[e.code] = false);
 
 /* ====================== 狙っているもの（十字） ====================== */
-const ray = new THREE.Raycaster(); ray.far = 2.6;
+const ray = new THREE.Raycaster(); ray.far = 2.3;
 let target = null;
-const hiMat = new Map();
+const hiDone = new WeakSet();
 function setHighlight(obj, on) {
-  obj.traverse(o => { if (o.isMesh && o.material && o.material.emissive) { if (on) { if (!hiMat.has(o)) { o.material = o.material.clone(); hiMat.set(o, true); } o.material.emissive.setHex(0x553300); } else o.material.emissive.setHex(0); } });
+  obj.traverse(o => {
+    if (!o.isMesh || !o.material) return;
+    if (!hiDone.has(o)) { o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); hiDone.add(o); }
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.emissive) m.emissive.setHex(on ? 0x553300 : (m.userData.baseE || 0)); });
+  });
+}
+const ORIGIN = new THREE.Vector2(0, 0);
+function aimText(info) {
+  switch (info.kind) {
+    case "slot": return `${info.name}（手前${info.slot.rows[0]}・奥${info.slot.rows[1]}）`;
+    case "fryer": return `${info.name}：${fryerDesc(FRY[info.id])}`;
+    case "spot": return `${info.name}${info.spot.item ? "：" + itemName(info.spot.item) : "（空き）"}`;
+    case "well": return `ポテトを詰めるところ（${WELL.n}個分）`;
+    case "wc": return `WC（チキン ${WC.trays}トレー）`;
+    case "handoff": return "商品渡し台（タップで渡す）";
+    default: return info.name;
+  }
 }
 function updateTarget() {
-  ray.setFromCamera(new THREE.Vector2(0, 0), camera);
-  const hits = ray.intersectObjects(picks, true);
-  const t = hits.length ? hits[0].object.userData.pickRoot : null;
+  ray.setFromCamera(ORIGIN, camera);
+  const hit = ray.intersectObjects([...picks, ...blockers], true)[0];
+  const t = hit && hit.object.userData.pickRoot || null;
   if (t !== target) { if (target) setHighlight(target, false); target = t; if (target) setHighlight(target, true); }
-  const info = target && target.userData.pick;
-  $("#aim").textContent = info ? info.name + (info.kind === "handoff" ? "（タップで渡す）" : held ? "（タップで入れる／取る）" : "（タップで取る）") : "";
+  $("#aim").textContent = target ? aimText(target.userData.pick) : "";
 }
 
 /* ====================== ループ ====================== */
+const qs = new URLSearchParams(location.search), TOP = qs.has("top");
 let last = performance.now();
 function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000); last = t;
@@ -509,26 +1174,44 @@ function loop(t) {
   if (keys.KeyW) fz -= 1; if (keys.KeyS) fz += 1; if (keys.KeyA) fx -= 1; if (keys.KeyD) fx += 1;
   const len = Math.hypot(fx, fz);
   if (len > .05) {
-    const sp = 2.2 * Math.min(1, len) * dt / len, s = Math.sin(P.yaw), c = Math.cos(P.yaw);
+    const sp = 1.9 * Math.min(1, len) * dt / len, s = Math.sin(P.yaw), c = Math.cos(P.yaw);
     movePlayer((fx * c + fz * s) * sp, (-fx * s + fz * c) * sp);
   }
   camera.position.set(P.x, 1.6, P.z);
   camera.rotation.set(P.pitch, P.yaw, 0, "YXZ");
+  if (TOP) { ceil.visible = false; ceilLights.forEach(m => { m.visible = false; }); camera.position.set(.42, 7.2, -.1); camera.rotation.set(-Math.PI / 2, 0, 0); }
+  // 時計
+  const ct = clock0 + gnow();
+  sHand.rotation.z = -(ct % 60) / 60 * Math.PI * 2; mHand.rotation.z = -(ct % 3600) / 3600 * Math.PI * 2; hHand.rotation.z = -(ct % 43200) / 43200 * Math.PI * 2;
+  // 鳴っているタイマーの♪と光
+  for (const a of ALARMS) { a.sp.visible = a.ringing; a.lt.intensity = a.ringing ? (Math.sin(t / 90) > 0 ? 1.6 : .2) : 0; if (a.ringing) a.sp.position.y = a.y + Math.abs(Math.sin(t / 160)) * .08; }
   updateTarget();
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
+function initStock() {
+  const init = { burger: 4, potS: 4, nugget: 6, twister: 3, pie: 4, biscuit: 4, chicken: 6 };
+  SLOTS.forEach(s => { s.rows = [init[s.key], 0]; showSlot(s); });
+}
 function begin(r) {
-  role = r; started = true; $("#start").remove();
-  piles.forEach(showPile);
-  if (r === "fry") { P.x = -1.2; P.z = -2.4; P.yaw = 0; P.pitch = -.3; $("#order").innerHTML = "ケースの在庫"; }
+  role = r; started = true; $("#start") && $("#start").remove(); audio();
+  clock0 = 11 * 3600 - gnow();
+  if (r === "fry") { P.x = .9; P.z = -1.62; P.yaw = 0; P.pitch = -.35; $("#order").innerHTML = "ケースの在庫"; chat("カウンター", "フライヤーよろしく！"); }
+  else { chat("フライヤー", "パッキングよろしく！"); queue.forEach(o => chat("レジ", `${o.no}番、${orderText(o)} お願いします`)); }
+  refreshHand();
 }
 $("#goPack").addEventListener("click", () => begin("pack"));
 $("#goFry").addEventListener("click", () => begin("fry"));
-refreshHand(); newOrder(); updateScore();
-if (location.search.includes("shot")) { begin(location.search.includes("fry") ? "fry" : "pack"); const m = location.search.match(/yaw=([-\d.]+)/); if (m) P.yaw = +m[1]; const x = location.search.match(/x=([-\d.]+)/); if (x) P.x = +x[1]; const z = location.search.match(/z=([-\d.]+)/); if (z) P.z = +z[1]; }
+initStock(); showWC(); showWell(); refreshHand(); newOrder();
+
+if (qs.has("shot")) {
+  begin(qs.has("fry") ? "fry" : "pack");
+  for (const k of ["x", "z", "yaw", "pitch"]) if (qs.has(k)) P[k] = +qs.get(k);
+}
 requestAnimationFrame(loop);
-window.__k3 = { P, interact, picks, get target() { return target; }, get held() { return held; }, movePlayer, solids, get order() { return order; }, setOrder: o => { order = o; }, piles, COOK, get role() { return role; } };
+window.__k3 = { P, H, interact, picks, SLOTS, FRY, OVEN, WELL, WC, SPOTS, CASE_T, BURGER, ALARMS, queue, movePlayer, solids, tick, refreshHand,
+  get target() { return target; }, get order() { return order; }, get role() { return role; }, begin,
+  skip: s => { skipOff += s; }, find: (kind, pred) => picks.map(p => p.userData.pick).find(i => i.kind === kind && (!pred || pred(i))) };
 </script>
 </body>
 </html>

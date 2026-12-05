@@ -296,7 +296,11 @@ setInterval(() => {
   if (role === "pack") {   // フライヤーの人（自動）が減った山を補充
     piles.forEach(g => { if (g.userData.stock <= 2 && Math.random() < .08) { g.userData.stock += 6; showPile(g); say("in", `フライヤーの人が${g.userData.pick.name}を補充`); } });
   } else {                 // パッキングの人（自動）がケースから取っていく
-    if (Math.random() < .25) { const g = piles[Math.floor(Math.random() * piles.length)]; if (g.userData.stock > 0) { g.userData.stock--; showPile(g); } else if (!["burger", "twister"].includes(g.userData.pick.key)) { score = Math.max(0, score - 20); streak = 0; updateScore(); say("ng", `カウンター「${g.userData.pick.name}ない！」`, "揚げて補充する -20"); } }
+    if (Math.random() < .12) {   // 先頭の注文をパッキング
+      const o = queue[0], ps = piles.filter(g => g.userData.pick.key === o.key), have = ps.reduce((a, g) => a + g.userData.stock, 0);
+      if (have >= o.n) { let k = o.n; ps.forEach(g => { const d = Math.min(k, g.userData.stock); g.userData.stock -= d; k -= d; showPile(g); }); queue.shift(); newOrder(); o.shout = false; }
+      else if (!o.shout) { o.shout = true; score = Math.max(0, score - 20); streak = 0; updateScore(); say("ng", `カウンター「${FOOD[o.key].name}足りない！」`, `${o.no}番：${orderText(o)}　揚げて補充する -20`); }
+    }
     piles.forEach(g => { if (["burger", "twister"].includes(g.userData.pick.key) && g.userData.stock < 3) { g.userData.stock = 6; showPile(g); } });   // バーガー類はバーガー担当が作る
     $("#order").innerHTML = "ケースの在庫<br>" + piles.filter((g, i, a) => a.findIndex(h => h.userData.pick.key === g.userData.pick.key) === i)
       .map(g => { const n = piles.filter(h => h.userData.pick.key === g.userData.pick.key).reduce((a, h) => a + h.userData.stock, 0); return `<span style="color:${n <= 2 ? "#ff6b6b" : "#fff"}">${g.userData.pick.name} ${n}</span>`; }).join("　");
@@ -361,12 +365,42 @@ const RULE = {
 const BOXES = { snack: 1, dinner: 1, barrel: 3 };   // 箱にはパーチメント（バーレルは3枚）
 const rightPack = (key, n) => (RULE[key].find(([, a, b]) => n >= a && n <= b) || [])[0];
 let order = null, orderNo = 100, score = 0, streak = 0;
-function newOrder() {
+const queue = [];
+function makeOrder() {
   const opts = [["chicken", [1, 2, 3, 4, 5, 6, 8, 10]], ["biscuit", [1, 2, 3, 4, 5, 6]], ["burger", [1, 2]], ["potS", [1, 2, 3, 4]], ["pie", [1, 2, 3]]];
   const [key, ns] = opts[Math.floor(Math.random() * opts.length)];
   const n = ns[Math.floor(Math.random() * ns.length)];
-  order = { no: ++orderNo, key, n };
-  $("#order").innerHTML = `注文 <b>${order.no}</b>　テイクアウト<br><b>${FOOD[key].name} ${key === "chicken" ? n + "ピース" : "×" + n}</b>`;
+  return { no: ++orderNo, key, n };
+}
+const orderText = o => `${FOOD[o.key].name} ${o.key === "chicken" ? o.n + "ピース" : "×" + o.n}`;
+function newOrder() {
+  while (queue.length < 3) queue.push(makeOrder());
+  order = queue[0];
+  if (role !== "fry") $("#order").innerHTML = `注文 <b>${order.no}</b>　テイクアウト<br><b>${orderText(order)}</b>`;
+  drawBoards();
+}
+// 天井から吊るした注文ディスプレイ（カウンター向き・フライヤー向きの2枚、同じ表示）
+const bcv = document.createElement("canvas"); bcv.width = 1024; bcv.height = 256;
+const btex = new THREE.CanvasTexture(bcv); btex.colorSpace = THREE.SRGBColorSpace;
+for (const [ry, dz] of [[0, .03], [Math.PI, -.03]]) {
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.2, .8), new THREE.MeshBasicMaterial({ map: btex }));
+  scr.position.set(0, 2.35, IZ + dz); scr.rotation.y = ry; scene.add(scr);
+}
+box(3.35, .9, .04, 0, 1.9, IZ, 0x111111);
+for (const x of [-1.2, 1.2]) box(.03, .25, .03, x, 2.8, IZ, 0x333333);
+function drawBoards() {
+  const g = bcv.getContext("2d");
+  g.fillStyle = "#08111c"; g.fillRect(0, 0, 1024, 256);
+  queue.slice(0, 3).forEach((o, i) => {
+    const x = 12 + i * 337;
+    g.fillStyle = i === 0 ? "#1c3352" : "#16263b"; g.fillRect(x, 14, 325, 228);
+    g.strokeStyle = i === 0 ? "#67b0ff" : "#27405f"; g.lineWidth = 4; g.strokeRect(x, 14, 325, 228);
+    g.fillStyle = "#fff"; g.font = "900 52px sans-serif"; g.textBaseline = "top"; g.fillText(String(o.no), x + 16, 26);
+    g.fillStyle = "#4fc3f7"; g.font = "800 28px sans-serif"; g.fillText("テイクアウト", x + 150, 40);
+    g.fillStyle = "#e8eef6"; g.font = "800 40px sans-serif";
+    const t = orderText(o); g.fillText(t.length > 8 ? t.slice(0, 8) : t, x + 16, 112); if (t.length > 8) g.fillText(t.slice(8), x + 16, 162);
+  });
+  btex.needsUpdate = true;
 }
 function checkHandoff() {
   if (!held) return say("in", "手に何も持っていません");
@@ -382,7 +416,7 @@ function checkHandoff() {
   say("ok", `${order.no}番 提供！`, "「お待たせいたしました。ありがとうございました」");
   // 渡し台にしばらく置いておく
   const m = new THREE.Mesh(new THREE.BoxGeometry(...PACK[held.key].size), mat(PACK[held.key].color)); m.position.set(-4.2 + Math.random() * 1.6, .97 + PACK[held.key].size[1] / 2, CZ); scene.add(m); setTimeout(() => scene.remove(m), 6000);
-  held = null; refreshHand(); updateScore(); newOrder();
+  held = null; refreshHand(); updateScore(); queue.shift(); newOrder();
 }
 function updateScore() { $("#score").innerHTML = `${Math.round(score)}点${streak >= 3 ? `<br><span style="color:#ff9f43;font-size:13px">コンボ${streak}</span>` : ""}`; }
 function say(kind, t, sub) {

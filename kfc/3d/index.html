@@ -49,7 +49,9 @@
   ・できたら前のカウンターの「商品渡し台」をタップ → 注文と照合<br>
   ・右下のボタンで手を空にする<br>
   <span style="color:#888;font-size:12px">スマホ横向きがおすすめ。PCなら WASD＋ドラッグ＋クリックでも動く。</span>
-  <button id="go">スタート</button></div></div>
+  <p style="margin:10px 0 4px;font-weight:800">3人で回す：レジ・呼び出し・商品渡しの人（自動）／カウンターでパッキング／フライヤー。どっちをやる？</p>
+  <button id="goPack">カウンター（パッキング）</button>
+  <button id="goFry" style="background:linear-gradient(180deg,#e08a1e,#b4650a)">フライヤー</button></div></div>
 <script type="module">
 import * as THREE from "three";
 
@@ -140,6 +142,7 @@ glass.position.set(0, 1.3, IZ + .52); glass.rotation.x = -.25; scene.add(glass);
 const lamp = new THREE.PointLight(0xffb060, 2.2, 5); lamp.position.set(0, 1.6, IZ); scene.add(lamp);
 
 // 商品の山（食べ物）
+const piles = [];
 const FOOD = {
   chicken: { name: "オリジナルチキン", color: 0xb0601e },
   biscuit: { name: "ビスケット", color: 0xe3b06a },
@@ -165,8 +168,11 @@ function foodPile(key, x, y, z, w) {
   }
   const lb = label(f.name, Math.min(w, .7), .1, { bg: "#2b1d16", fs: 120 }); lb.position.set(0, .035, .27); lb.rotation.x = -Math.PI / 2.4; g.add(lb);
   scene.add(g);
-  return pick(g, { kind: "food", key, name: f.name });
+  g.userData.stock = 6;
+  piles.push(g);
+  return pick(g, { kind: "food", key, name: f.name, pile: g });
 }
+function showPile(g) { g.children.forEach((m, i) => { if (i >= 1 && i <= 9) m.visible = i <= g.userData.stock; }); }
 // 上段：バーガー・ポテト・ツイスター/パイ　下段：ビスケット・チキン・チキン
 foodPile("burger", -2.2, 1.29, IZ, 1.8); foodPile("potS", 0, 1.29, IZ, 1.6); foodPile("twister", 1.6, 1.29, IZ, .9); foodPile("pie", 2.6, 1.29, IZ, .8);
 foodPile("biscuit", -2.3, .94, IZ, 1.6); foodPile("chicken", -.2, .94, IZ, 2.2); foodPile("chicken", 2.1, .94, IZ, 2.2);
@@ -216,9 +222,87 @@ back.forEach(([n, x, w, h, c]) => {
   box(w - .04, h, 1.1, x, 0, BZ, c);
   const l = label(n, Math.min(w - .1, 1.6), .16, { bg: "#2b2b2b", fs: 80 }); l.position.set(x, Math.min(h, 1.2) + .1, BZ + .56); scene.add(l);
 });
-solid(-W, W, BZ - .55, BZ + .55);
+solid(-W, W, BZ - .55, BZ + .88);
 // 奥の作業台（写真4：ここからカウンター側にチキンやポテトを置いてもらう）
 const wl = label("フライヤー側の作業台：チキン・ポテトはここからケースへ", 3.2, .2, { bg: "#3a2a22", fs: 70 }); wl.position.set(-1.2, 1.9, BZ + .56); scene.add(wl);
+
+/* ====================== フライヤーの持ち場 ====================== */
+const FRY_KINDS = { raw: 1, fryer: 1, oven: 1, potst: 1 };
+const RAW = { chicken: { name: "生チキン", color: 0xe7b9a0, at: "fryer", dur: 30, n: 9, cook: "chicken" },
+  potato: { name: "ポテト（冷凍）", color: 0xf6e3a0, at: "fryer", dur: 12, n: 1, cook: "potRaw" },
+  crispy: { name: "クリスピー（バット）", color: 0xe9c28a, at: "fryer", dur: 15, n: 8, cook: "crispyDone" },
+  biscuit: { name: "ビスケット（冷蔵）", color: 0xf2d6a2, at: "oven", dur: 9, n: 6, cook: "biscuit" },
+  pie: { name: "パイ（青袋・赤袋）", color: 0x7a4a2a, at: "oven", dur: 13, n: 6, cook: "pie" } };
+const COOKED = { chicken: "オリジナルチキン", potRaw: "揚げたポテト（油を15秒切る）", crispyDone: "クリスピー", biscuit: "ビスケット", pie: "チョコパイ", potS: "ポテトS" };
+function dynLabel(w, h) {
+  const cv = document.createElement("canvas"); cv.width = 512; cv.height = Math.round(512 * h / w);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
+  m.set = (t, bg) => { const g = cv.getContext("2d"); g.fillStyle = bg || "#111"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#fff"; g.font = `900 ${cv.height * .55}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, cv.width / 2, cv.height / 2 + 4); tex.needsUpdate = true; };
+  m.set("空き"); return m;
+}
+const COOK = {};   // id → { raw, t0, dur }
+function station(id, kind, name, x, y, w) {
+  const m = box(w, .06, .5, x, y, BZ + .62, 0x9aa3ab);
+  const lb = dynLabel(Math.min(w, 1.2), .2); lb.position.set(x, y + .45, BZ + .58); scene.add(lb);
+  COOK[id] = { raw: null, lb };
+  return pick(m, { kind, id, name });
+}
+station("fryer1", "fryer", "フライヤー1", -2.0, .95, 1.3); station("fryer2", "fryer", "フライヤー2", -.6, .95, 1.3);
+station("oven", "oven", "オーブン（6段）", -5.5, .95, 1.1);
+const pst = box(1.3, .06, .5, -3.4, .95, BZ + .62, 0xc9cfd5); pick(pst, { kind: "potst", name: "ポテト台（バーってポテト出して包材に詰める）" });
+function rawStack(key, x, y) {
+  const r = RAW[key], g = new THREE.Group(); g.position.set(x, y, BZ + .62);
+  for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.3, .1, .26), mat(r.color)); m.position.y = .05 + i * .1; g.add(m); }
+  const lb = label(r.name, .5, .1, { bg: "#24333d", fs: 90 }); lb.position.set(0, -.04, .16); g.add(lb);
+  scene.add(g); return pick(g, { kind: "raw", key, name: r.name });
+}
+// 冷蔵庫（ポテト・クリスピー）の前と、オーブンのとなりの冷蔵（パイ・ビスケット）
+rawStack("chicken", .55, 1.0); rawStack("potato", 1.0, 1.0); rawStack("crispy", 1.45, 1.0);
+rawStack("biscuit", -5.75, 1.15); rawStack("pie", -5.25, 1.15);
+function fryInteract(info) {
+  if (info.kind === "raw") { if (held) return say("in", "手を空にしてから"); held = { kind: "raw", key: info.key }; return refreshHand(); }
+  if (info.kind === "potst") {
+    if (held && held.kind === "cooked" && held.key === "potRaw") { held = { kind: "cooked", key: "potS", n: 6 }; say("ok", "ポテトを詰めた（S 80〜85g）"); return refreshHand(); }
+    return say("in", "揚げたポテトを持ってきて詰める");
+  }
+  const st = COOK[info.id];
+  if (st.raw) {
+    const left = st.dur - (performance.now() - st.t0) / 1000;
+    if (left > 0) return say("in", `${info.name}：あと${Math.ceil(left)}秒`);
+    if (held) return say("in", "手を空にしてから取り出す");
+    const r = RAW[st.raw]; held = { kind: "cooked", key: r.cook, n: r.n }; st.raw = null; st.lb.set("空き");
+    say("ok", `${COOKED[r.cook]}ができた`, r.cook === "potRaw" ? "ポテト台で詰める" : "ケースに補充しに行く"); return refreshHand();
+  }
+  if (!held || held.kind !== "raw") return say("in", `${info.name}は空き`, "冷蔵庫から材料を持ってくる");
+  const r = RAW[held.key];
+  if ((info.kind === "oven") !== (r.at === "oven")) return say("ng", `${r.name}は${r.at === "oven" ? "オーブン" : "フライヤー"}`, r.at === "oven" ? "ホットパイ2段目13分／ビスケット9分（ゲームでは秒）" : "");
+  st.raw = held.key; st.t0 = performance.now(); st.dur = r.dur; held = null; refreshHand();
+  say("in", `${info.name}に入れた（${r.dur}秒）`, held === null && r.cook === "crispyDone" ? "バッター液をつけて少し切って、静かに。同じ場所に入れずバラけさす" : r.cook === "potRaw" ? "分数ボタン・カウンター側のボタンも押す" : "");
+}
+const RESTOCK_KEY = { chicken: "chicken", crispyDone: "chicken", biscuit: "biscuit", pie: "pie", potS: "potS" };
+function restock(info) {
+  if (!held || held.kind !== "cooked") return say("in", `${info.name}の在庫 ${info.pile.userData.stock}`, "揚げたものを持ってきて補充する");
+  if (RESTOCK_KEY[held.key] !== info.key) return say("ng", `${COOKED[held.key]}はそこじゃない`);
+  info.pile.userData.stock = Math.min(12, info.pile.userData.stock + held.n); showPile(info.pile);
+  score += 50; streak++; updateScore(); say("ok", `${info.name}を補充`, "+50"); held = null; refreshHand();
+}
+// 自動の人たち（レジの人・相方）
+let role = "pack";
+setInterval(() => {
+  if (!started) return;
+  const t = performance.now();
+  Object.entries(COOK).forEach(([id, st]) => { if (st.raw) { const left = st.dur - (t - st.t0) / 1000; st.lb.set(left > 0 ? `${RAW[st.raw].name} ${Math.ceil(left)}秒` : "できた！", left > 0 ? "#7a3a1c" : "#1f9d55"); } });
+  if (role === "pack") {   // フライヤーの人（自動）が減った山を補充
+    piles.forEach(g => { if (g.userData.stock <= 2 && Math.random() < .08) { g.userData.stock += 6; showPile(g); say("in", `フライヤーの人が${g.userData.pick.name}を補充`); } });
+  } else {                 // パッキングの人（自動）がケースから取っていく
+    if (Math.random() < .25) { const g = piles[Math.floor(Math.random() * piles.length)]; if (g.userData.stock > 0) { g.userData.stock--; showPile(g); } else if (!["burger", "twister"].includes(g.userData.pick.key)) { score = Math.max(0, score - 20); streak = 0; updateScore(); say("ng", `カウンター「${g.userData.pick.name}ない！」`, "揚げて補充する -20"); } }
+    piles.forEach(g => { if (["burger", "twister"].includes(g.userData.pick.key) && g.userData.stock < 3) { g.userData.stock = 6; showPile(g); } });   // バーガー類はバーガー担当が作る
+    $("#order").innerHTML = "ケースの在庫<br>" + piles.filter((g, i, a) => a.findIndex(h => h.userData.pick.key === g.userData.pick.key) === i)
+      .map(g => { const n = piles.filter(h => h.userData.pick.key === g.userData.pick.key).reduce((a, h) => a + h.userData.stock, 0); return `<span style="color:${n <= 2 ? "#ff6b6b" : "#fff"}">${g.userData.pick.name} ${n}</span>`; }).join("　");
+  }
+}, 500);
+let started = false;
 
 /* ====================== プレイヤー ====================== */
 const P = { x: 0, z: 1.7, yaw: 0, pitch: -.35, r: .28 };   // カウンターとケースの間に立つ（ケースの方を向く）
@@ -250,13 +334,16 @@ let heldMesh = null;
 function heldText() {
   if (!held) return "手：なし";
   if (held.kind === "food") return `手：${FOOD[held.key].name} ×${held.n}`;
+  if (held.kind === "raw") return `手：${RAW[held.key].name}`;
+  if (held.kind === "cooked") return `手：${COOKED[held.key]}${held.n > 1 ? " ×" + held.n : ""}`;
   const inside = Object.entries(held.items).map(([k, n]) => `${FOOD[k].name}${n}`).join("・");
   return `手：${PACK[held.key].name}${held.parch ? `（パーチメント${held.parch}）` : ""}${inside ? "：" + inside : "（空）"}`;
 }
 function refreshHand() {
   if (heldMesh) { handGroup.remove(heldMesh); heldMesh = null; }
   if (held) {
-    if (held.kind === "food") { const f = FOOD[held.key]; heldMesh = new THREE.Mesh(held.key === "chicken" ? new THREE.DodecahedronGeometry(.06, 0) : new THREE.BoxGeometry(.09, .06, .09), mat(f.color)); }
+    if (held.kind === "raw" || held.kind === "cooked") { heldMesh = new THREE.Mesh(new THREE.BoxGeometry(.16, .06, .12), mat(held.kind === "raw" ? RAW[held.key].color : 0xb0601e)); }
+    else if (held.kind === "food") { const f = FOOD[held.key]; heldMesh = new THREE.Mesh(held.key === "chicken" ? new THREE.DodecahedronGeometry(.06, 0) : new THREE.BoxGeometry(.09, .06, .09), mat(f.color)); }
     else { const p = PACK[held.key]; heldMesh = new THREE.Mesh(new THREE.BoxGeometry(...p.size.map(v => v * .7)), mat(p.color)); }
     heldMesh.position.set(0, .02, 0); handGroup.add(heldMesh);
   }
@@ -307,7 +394,12 @@ function say(kind, t, sub) {
 function interact(info) {
   if (!info) return;
   if (info.kind === "handoff") return checkHandoff();
+  if (info.kind === "food" && role === "fry") return restock(info);
+  if (FRY_KINDS[info.kind]) return role === "fry" ? fryInteract(info) : say("in", "そこはフライヤーの人の担当", "チキンがなければケースに補充されるのを待つ");
   if (info.kind === "food") {
+    const g = info.pile;
+    if (g.userData.stock <= 0) return say("ng", `${info.name}がない`, "フライヤーの人が揚げています（少し待つ）");
+    g.userData.stock--; showPile(g);
     if (!held) { held = { kind: "food", key: info.key, n: 1 }; }
     else if (held.kind === "food") { if (held.key !== info.key) return say("in", "別の商品は一度に持てない", "手を空にするか、包材に入れてから"); held.n++; }
     else {   // 包材を持っている → 中に入れる
@@ -392,11 +484,17 @@ function loop(t) {
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
-$("#go").addEventListener("click", () => { $("#start").remove(); });
+function begin(r) {
+  role = r; started = true; $("#start").remove();
+  piles.forEach(showPile);
+  if (r === "fry") { P.x = -1.2; P.z = -2.4; P.yaw = 0; P.pitch = -.3; $("#order").innerHTML = "ケースの在庫"; }
+}
+$("#goPack").addEventListener("click", () => begin("pack"));
+$("#goFry").addEventListener("click", () => begin("fry"));
 refreshHand(); newOrder(); updateScore();
-if (location.search.includes("shot")) { $("#start").remove(); const m = location.search.match(/yaw=([-\d.]+)/); if (m) P.yaw = +m[1]; const x = location.search.match(/x=([-\d.]+)/); if (x) P.x = +x[1]; const z = location.search.match(/z=([-\d.]+)/); if (z) P.z = +z[1]; }
+if (location.search.includes("shot")) { begin(location.search.includes("fry") ? "fry" : "pack"); const m = location.search.match(/yaw=([-\d.]+)/); if (m) P.yaw = +m[1]; const x = location.search.match(/x=([-\d.]+)/); if (x) P.x = +x[1]; const z = location.search.match(/z=([-\d.]+)/); if (z) P.z = +z[1]; }
 requestAnimationFrame(loop);
-window.__k3 = { P, interact, picks, get target() { return target; }, get held() { return held; }, movePlayer, solids, get order() { return order; }, setOrder: o => { order = o; } };
+window.__k3 = { P, interact, picks, get target() { return target; }, get held() { return held; }, movePlayer, solids, get order() { return order; }, setOrder: o => { order = o; }, piles, COOK, get role() { return role; } };
 </script>
 </body>
 </html>

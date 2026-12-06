@@ -33,7 +33,8 @@
   .m small { display: block; font-weight: 600; font-size: 12px; margin-top: 2px; }
   /* マイクラ風の声（左下・スティックの上） */
   #chat { position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 142px); width: min(64vw, 520px); z-index: 6; pointer-events: none;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 3px; max-height: calc(100vh - 290px); min-height: 60px; overflow: hidden; }
+  body.wtm #chat { display: none; }
   #chat .cl { background: rgba(0,0,0,.45); color: #fff; font-size: 16.5px; font-weight: 600; line-height: 1.35; padding: 3px 9px; text-shadow: 2px 2px 0 #3a3a3a; transition: opacity 1s; max-width: 100%; }
   #chat .cl b { color: #ffe066; font-weight: 800; }
   #chat .cl.fade { opacity: 0; }
@@ -43,6 +44,29 @@
   #start .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   #start button { margin: 10px 0 0; padding: 11px 22px; font-size: 17px; font-weight: 900; color: #fff; border: none; border-radius: 12px; background: linear-gradient(180deg, #e0263f, #a3101f); }
   #start a { color: #8f0b20; }
+  /* カウンターの作業台（上から見る） */
+  #wt { position: fixed; inset: 0; z-index: 8; pointer-events: none; display: none; }
+  #wt.on { display: block; }
+  #wtTags .tg { position: absolute; transform: translate(-50%, -50%); background: rgba(0,0,0,.62); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; max-width: 180px; text-align: center; line-height: 1.3; }
+  #wtBar { position: absolute; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 10px; padding: 0 10px; }
+  .hs { pointer-events: auto; min-width: 120px; max-width: 36vw; min-height: 50px; background: rgba(20,30,45,.9); border: 2px solid #67b0ff; border-radius: 12px; color: #fff; font-size: 12px; font-weight: 700; padding: 5px 8px; touch-action: none; }
+  .hs i { display: block; font-style: normal; font-size: 10.5px; color: #9cc8ff; }
+  #wtTrash { pointer-events: auto; min-width: 60px; background: rgba(120,20,30,.88); border: 2px solid #ff8a8a; border-radius: 12px; color: #fff; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  #wtBack { position: absolute; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); pointer-events: auto; padding: 10px 18px; border-radius: 10px; border: none; background: #c8102e; color: #fff; font-weight: 900; font-size: 15px; }
+  #wtHint { position: absolute; left: 50%; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 60px); transform: translateX(-50%); color: #fff; font-size: 12px; font-weight: 700; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+  #ghost { position: fixed; z-index: 30; pointer-events: none; transform: translate(-50%, -130%); background: #ffd84d; color: #2a1d00; font-weight: 900; font-size: 12px; padding: 4px 8px; border-radius: 8px; display: none; max-width: 60vw; }
+  /* 提供（番号を選んで提供ボタン） */
+  #serve { position: fixed; inset: 0; z-index: 25; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.45); }
+  #serve.on { display: flex; }
+  #serve .c { background: #fffaf3; border-radius: 14px; padding: 12px 14px; width: min(92vw, 540px); max-height: 92vh; overflow: auto; color: #333; font-size: 13px; }
+  #serve h3 { margin: 0 0 6px; color: #8f0b20; font-size: 16px; }
+  #svNow { background: #f1ece4; border-radius: 8px; padding: 5px 8px; margin-bottom: 8px; font-size: 12px; }
+  .ob { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 7px 10px; border: 2px solid #ccc; border-radius: 10px; background: #fff; font-size: 13px; color: #222; }
+  .ob.sel { border-color: #c8102e; background: #ffe9ec; }
+  .ob b { font-size: 15px; } .ob small { color: #666; }
+  #serve .row2 { display: flex; gap: 8px; margin-top: 6px; }
+  #serve .row2 button { flex: 1; padding: 10px 4px; border: none; border-radius: 10px; font-weight: 900; font-size: 14px; color: #fff; background: #777; }
+  #serve #svGo { background: #c8102e; flex: 1.4; } #serve #svGo:disabled { background: #d9a0a8; }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 </head>
@@ -55,11 +79,16 @@
 <button id="swap" class="btn">持ち<br>替え</button>
 <button id="drop" class="btn">手を<br>空に</button>
 <div id="msg"></div>
+<div id="wt"><div id="wtTags"></div><div id="wtHint">手の物をドラッグして置く／包材やトレーの上で離すと中に入る</div><button id="wtBack">戻る</button>
+  <div id="wtBar"><div class="hs" id="hsL" data-h="L"></div><div id="wtTrash">捨てる</div><div class="hs" id="hsR" data-h="R"></div></div></div>
+<div id="ghost"></div>
+<div id="serve"><div class="c"><h3>何番の提供？</h3><div id="svNow"></div><div id="svList"></div>
+  <div class="row2"><button id="svBack">1つ手に戻す</button><button id="svClose">閉じる</button><button id="svGo" disabled>提供</button></div></div></div>
 <div id="start"><div class="c"><h1>aislop KFCゲーム 3D</h1>
   左下のスティックで歩く。ほかの場所をスライドで視点。真ん中の十字で狙うと光るので、そのまま画面をタップ。<br>
   ・手は左右で2つまで。トレーは両手で持つ。<br>
   ・時計とタイマーは<b>6倍速</b>（3分＝30秒）。点数はなし。仲間の声は左下に出る。<br>
-  <b>カウンター（パッキング）</b>：注文はイートインとテイクアウト。包材を取る → ケースの商品をタップで入れる → 後ろの商品渡し台に置いていく（袋・トレー・ドリンク・ペナプ・付属品も）→ 手ぶらで渡し台をタップで提供。足りない物は教えてくれる。手ぶらで渡し台を狙って「手を空に」でやり直し。<br>
+  <b>カウンター（パッキング）</b>：注文はイートインとテイクアウト。どの注文から出してもいい。包材を取る → ケースの商品をタップで入れる → 後ろの<b>カウンターの作業台</b>をタップすると上から見る画面になるので、手の物をドラッグして置く・包材やトレーの上で離すと中に入る → できたトレーや袋を<b>提供台</b>に置く → 番号を選んで「提供」。足りない物は教えてくれる。<br>
   <b>フライヤー</b>：ポテト・ナゲット・クリスピーを揚げる。ビスケット・パイを焼く。WCのチキンをケースへ補充。<br>
   <span style="color:#888;font-size:12px">スマホ横向きがおすすめ。PCなら WASD＋ドラッグ＋クリックでも動く。前の2D版は <a href="2d/">こちら</a>。</span>
   <p style="margin:8px 0 0;font-weight:800">3人で回す：レジ・呼び出し・商品渡し（自動）／カウンターでパッキング／フライヤー。どっちをやる？</p>
@@ -91,7 +120,7 @@ const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.04, 4
 scene.add(camera);
 scene.add(new THREE.HemisphereLight(0xfff4e6, 0x4a3a30, 1.0));
 const sun = new THREE.DirectionalLight(0xffffff, .55); sun.position.set(1, 6, 3); scene.add(sun);
-addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (typeof wtMode !== "undefined" && wtMode) wtCamFit(); });
 
 const mat = (c, o) => new THREE.MeshLambertMaterial({ color: c, ...(o || {}) });
 const HIT = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
@@ -198,24 +227,32 @@ put(label("レジ列", .7, .22, { bg: "#444" }), -.2, 1.7, ZF - .01, Math.PI);
 put(label("セルフレジ列", 1.0, .22, { bg: "#444" }), -1.6, 1.7, ZF - .01, Math.PI);
 for (let i = 0; i < 4; i++) box(1.0, .5, .03, -1.6 + i * 1.3, 2.0, ZB + .02, 0xc8102e);   // 奥の壁の赤い板
 
-// ---- 前のカウンター（写真1・写真3）：レジ機・メニュー表・付属品・商品渡し台、下の棚にトレー・バスケット・ペーパーバッグ ----
+// ---- 前のカウンター（写真1・写真3）：レジ・メニュー表・作業台・付属品・提供台、下の棚にトレー・バスケット・ペーパーバッグ ----
 B(box(XR - XL, WH, CZ1 - CZM, (XL + XR) / 2, 0, (CZM + CZ1) / 2, [mat(0x4a2e22), mat(0x4a2e22), mat(0x3a2a22), mat(0x4a2e22), mat(0x3a231a), mat(0x3a231a)]));
 B(box(XR - XL, .04, CZ1 - CZ0, (XL + XR) / 2, WH - .04, (CZ0 + CZ1) / 2, 0x3a231a));
 box(XR - XL, .03, CZM - CZ0, (XL + XR) / 2, .4, (CZ0 + CZM) / 2, 0x5a3a2a);
 box(XR - XL, .1, CZM - CZ0, (XL + XR) / 2, 0, (CZ0 + CZM) / 2, 0x2a1a12);
 solid(XL, XR, CZ0, CZ1);
-const handoff = new THREE.Group(); handoff.position.set(2.15, WH, (CZ0 + CZ1) / 2); scene.add(handoff);
-handoff.add(new THREE.Mesh(new THREE.BoxGeometry(.9, .02, .55), mat(0xd9dde0)));
-{ const hl = label("商品渡し台", .5, .1); hl.rotation.set(-Math.PI / 2, 0, Math.PI); hl.position.set(0, .012, .2); handoff.add(hl); hitBox(handoff, .9, .2, .55, 0, .1, 0); }
+const handoff = new THREE.Group(); handoff.position.set(2.5, WH, (CZ0 + CZ1) / 2); scene.add(handoff);
+handoff.add(new THREE.Mesh(new THREE.BoxGeometry(.8, .02, .55), mat(0xd9dde0)));
+{ const hl = label("提供台", .3, .08); hl.rotation.set(-Math.PI / 2, 0, Math.PI); hl.position.set(0, .012, .22); handoff.add(hl); hitBox(handoff, .8, .2, .55, 0, .1, 0); }
 const asmG = new THREE.Group(); handoff.add(asmG);
-pick(handoff, { kind: "handoff", name: "商品渡し台" });
-{ const mn = label("メニュー表", .6, .36, { bg: "#fff", fg: "#c8102e" }); mn.rotation.set(-Math.PI / 2.6, 0, Math.PI); put(mn, .3, WH + .05, (CZ0 + CZ1) / 2); }
-box(.42, .22, .38, -1.2, WH, (CZ0 + CZ1) / 2, 0x2b2b2b);                       // レジ
-box(.42, .3, .04, -1.2, WH + .22, CZ0 + .25, 0x111);
-put(label("注文ディスプレイ", .38, .24, { bg: "#0f1b2b", k: .4 }), -1.2, WH + .37, CZ0 + .225, Math.PI);
-box(.1, .1, .1, -.75, WH, CZ0 + .15, 0x111); box(.1, .1, .1, -.6, WH, CZ0 + .15, 0xeeeeee);   // 黒・白の決済端末
-box(.7, 1.1, .5, -1.2, 0, CZ1 + .35, 0x6b6b6b);
-put(label("自動つり銭機", .5, .1, { bg: "#333" }), -1.2, .8, CZ1 + .6);
+pick(handoff, { kind: "handoff", name: "提供台" });
+// カウンターの作業台（タップで上から見る画面）
+const WTX0 = .02, WTX1 = 1.22, WTZ0 = CZ0 + .03, WTZ1 = CZ1 - .05;
+const wtable = new THREE.Group(); scene.add(wtable);
+{ const m = new THREE.Mesh(new THREE.BoxGeometry(WTX1 - WTX0, .008, WTZ1 - WTZ0), mat(0xc9cfd5)); m.position.set((WTX0 + WTX1) / 2, WH + .004, (WTZ0 + WTZ1) / 2); wtable.add(m);
+  const lb = label("カウンターの作業台（タップで上から見る）", .7, .055, { bg: "#24333d" }); lb.rotation.set(-Math.PI / 2, 0, Math.PI); lb.position.set((WTX0 + WTX1) / 2, WH + .01, WTZ1 - .035); wtable.add(lb);
+  hitBox(wtable, WTX1 - WTX0, .06, WTZ1 - WTZ0, (WTX0 + WTX1) / 2, WH + .03, (WTZ0 + WTZ1) / 2); }
+pick(wtable, { kind: "wtable", name: "カウンターの作業台（タップで上から見る）" });
+const wtG = new THREE.Group(); scene.add(wtG);
+{ const mn = label("メニュー表", .5, .3, { bg: "#fff", fg: "#c8102e" }); mn.rotation.set(-Math.PI / 2.6, 0, Math.PI); put(mn, -.5, WH + .05, (CZ0 + CZ1) / 2); }
+box(.42, .22, .38, -1.55, WH, (CZ0 + CZ1) / 2, 0x2b2b2b);                       // レジ
+box(.42, .3, .04, -1.55, WH + .22, CZ0 + .25, 0x111);
+put(label("注文ディスプレイ", .38, .24, { bg: "#0f1b2b", k: .4 }), -1.55, WH + .37, CZ0 + .225, Math.PI);
+box(.1, .1, .1, -1.1, WH, CZ0 + .15, 0x111); box(.1, .1, .1, -.95, WH, CZ0 + .15, 0xeeeeee);   // 黒・白の決済端末
+box(.7, 1.1, .5, -1.55, 0, CZ1 + .35, 0x6b6b6b);
+put(label("自動つり銭機", .5, .1, { bg: "#333" }), -1.55, .8, CZ1 + .6);
 
 // ---- 真ん中の島（写真2・写真4・スクショ651〜653） ----
 solid(XL, IX1, IZ0, IZ1);
@@ -297,10 +334,12 @@ buildTier([["biscuit", .7, 6], ["chicken", .8, 9], ["chicken", .8, 9]], T1);
 function showSlot(s) { s.meshes.forEach((ms, ri) => ms.forEach((m, i) => { m.visible = i < s.rows[ri]; })); }
 const slotTotal = key => SLOTS.filter(s => s.key === key).reduce((a, s) => a + s.rows[0] + s.rows[1], 0);
 function slotShift(s) { if (s.rows[0] === 0 && s.rows[1] > 0) { s.rows[0] = s.rows[1]; s.rows[1] = 0; } }
-function slotAdd(s, n) {   // 新しいのは奥へ（手前が空なら奥のを手前に寄せてから）
-  let putN;
-  if (s.rows[0] === 0 && s.rows[1] === 0) { putN = Math.min(s.cap, n); s.rows[0] = putN; }
-  else { slotShift(s); putN = Math.min(s.cap - s.rows[1], n); s.rows[1] += putN; }
+function slotAdd(s, n) {   // 新しいのは奥へ。奥がいっぱいなら手前の空きにも最大まで入れる
+  slotShift(s);
+  let putN = 0;
+  const fill = r => { const d = Math.min(s.cap - s.rows[r], n - putN); if (d > 0) { s.rows[r] += d; putN += d; } };
+  if (s.rows[0] === 0) fill(0); else fill(1);
+  fill(0); fill(1);
   showSlot(s); return putN;
 }
 function slotTakeOne(key) {   // 手前（古い方）から
@@ -458,10 +497,10 @@ function accStack(key, x) {
   const lb = label(ACC[key], .14, .04, { bg: "#ffd84d", fg: "#2a1d00" }); lb.rotation.set(-Math.PI / 2, 0, Math.PI); lb.position.set(0, .002, -.1); g.add(lb);
   pick(g, { kind: "acc", key, name: ACC[key] });
 }
-accStack("napkin", .82); accStack("oshibori", 1.04); accStack("ketchup", 1.26); accStack("spoon", 1.48);
-packStack("paperBag", 1.0, .43, CZ0 + .16, Math.PI, .19);
-packStack("basket", 1.45, .43, CZ0 + .16, Math.PI, .19);
-{ const g = new THREE.Group(); g.position.set(2.0, .43, CZ0 + .16); g.rotation.y = Math.PI; scene.add(g);
+accStack("napkin", 1.33); accStack("oshibori", 1.51); accStack("ketchup", 1.69); accStack("spoon", 1.87);
+packStack("paperBag", 1.55, .43, CZ0 + .16, Math.PI, .19);
+packStack("basket", 1.05, .43, CZ0 + .16, Math.PI, .19);
+{ const g = new THREE.Group(); g.position.set(.45, .43, CZ0 + .16); g.rotation.y = Math.PI; scene.add(g);
   g.add(inst(new THREE.BoxGeometry(.42, .018, .3), M.etray, 8, (o, i) => { o.position.set(jit(.006), .01 + i * .02, jit(.006)); }));
   hitBox(g, .44, .2, .32, 0, .1, 0);
   const lb = label("トレー（イートイン）", .3, .05, { bg: "#ffd84d", fg: "#2a1d00" }); lb.position.set(0, -.03, .19); g.add(lb);
@@ -640,13 +679,19 @@ function give(it, quiet) {
 const countsText = m => Object.entries(m).filter(([, n]) => n).map(([k, n]) => `${fname(k)}${n}`).join("・");
 function itemName(it) {
   switch (it.t) {
-    case "pack": { const inside = countsText(it.items); return `${PACK[it.key].name}${it.parch ? `（パーチメント${it.parch}）` : ""}${inside ? "：" + inside : "（空）"}`; }
+    case "pack": {
+      const parts = [...(it.inner || []).map(p => `${PACK[p.key].name}(${countsText(p.items)})`), countsText(it.items), ...Object.entries(it.acc || {}).map(([k, n]) => `${ACC[k]}${n}`)].filter(Boolean);
+      return `${PACK[it.key].name}${it.parch ? `（パーチメント${it.parch}）` : ""}${parts.length ? "：" + parts.join("・") : "（空）"}`;
+    }
     case "food": return `${fname(it.key)} ×${it.n}`;
     case "basket": return `網かご（${it.c ? (it.fried ? "揚げた" : "") + BAG[it.c].replace(it.fried ? "冷凍" : "", "") : "空"}）`;
     case "bag": return BAG[it.key];
     case "btray": return `バッター液トレー（${it.n ? `クリスピー${it.n}個${it.coated ? "・バッター済" : ""}` : "空"}）`;
     case "tray": return `トレー（${it.key ? FOOD[it.key].name + " ×" + it.n : "空"}）`;
-    case "etray": return "トレー（イートイン）";
+    case "etray": {
+      const parts = [it.basket ? `バスケット(${countsText(it.basket.items) || "空"}${it.basket.parch ? "" : "・パーチメントなし"})` : "", countsText(it.items), ...it.drinks.map(d => `${d.drink}${d.size}`), ...Object.entries(it.acc).map(([k, n]) => `${ACC[k]}${n}`)].filter(Boolean);
+      return `トレー${parts.length ? "：" + parts.join("・") : "（空）"}`;
+    }
     case "skim": return "揚げ網";
     case "potpack": return it.full ? "ポテトS（詰めた）" : "ポテトの包材（空）";
     case "cup": return `カップ${it.size}${it.drink ? "：" + it.drink : "（空）"}${it.lid ? "・リッド" + it.lid : ""}`;
@@ -685,13 +730,26 @@ function trayMesh(it) {
 function itemMesh(it) {
   const g = new THREE.Group();
   switch (it.t) {
-    case "pack": g.add(packMesh(it.key)); break;
+    case "pack": {
+      g.add(packMesh(it.key));
+      const n = Object.values(it.items).reduce((a, b) => a + b, 0);
+      if (n && (BOXES[it.key])) { const keys = Object.entries(it.items).flatMap(([k, c]) => Array(c).fill(k)); gridPos(Math.min(n, 6), .14, .09).forEach(([px, pz], i) => { const m = foodMesh(keys[i]); m.scale.multiplyScalar(.6); m.position.x = px; m.position.z = pz; m.position.y = it.key === "barrel" ? .14 : .05; g.add(m); }); }
+      break;
+    }
     case "food": for (let i = 0; i < Math.min(it.n, 4); i++) { const m = foodMesh(it.key); m.position.x += (i % 2 - .5) * .08; m.position.z += (Math.floor(i / 2) - .5) * .08; g.add(m); } break;
     case "basket": g.add(basketMesh(it.c, it.fried)); break;
     case "bag": { const m = new THREE.Mesh(new THREE.BoxGeometry(.16, .06, .22), mat(it.key === "biscuit" || it.key === "pie" ? 0xd9c9a8 : 0x9ec7e8, { transparent: true, opacity: .9 })); m.position.y = .03; g.add(m);
       const lb = label(BAG[it.key], .15, .04, { bg: "#24333d" }); lb.rotation.x = -Math.PI / 2; lb.position.y = .061; g.add(lb); break; }
     case "btray": case "tray": g.add(trayMesh(it)); break;
-    case "etray": { const t = new THREE.Mesh(new THREE.BoxGeometry(.42, .02, .3), M.etray); t.position.y = .01; g.add(t); break; }
+    case "etray": {
+      const t = new THREE.Mesh(new THREE.BoxGeometry(.42, .02, .3), M.etray); t.position.y = .01; g.add(t);
+      if (it.acc.napkin) { const n = new THREE.Mesh(new THREE.BoxGeometry(.13, .003 * Math.min(it.acc.napkin, 12) + .002, .13), M.white); n.position.set(.11, .022, -.04); g.add(n); }
+      if (it.basket) { const b = itemMesh(it.basket); b.position.set(-.09, .02, 0); g.add(b); }
+      let k = 0; Object.entries(it.items).forEach(([key, n]) => { for (let i = 0; i < n; i++, k++) { const m = foodMesh(key); m.position.x += .02 + (k % 3) * .07; m.position.z += .1; m.position.y += .02; g.add(m); } });
+      it.drinks.forEach((d, i) => { const c = cupMesh(d.size, d.drink, d.lid); c.position.set(.08 + (i % 2) * .09, .025, -.06 + Math.floor(i / 2) * .09); g.add(c); });
+      ["oshibori", "ketchup", "spoon"].forEach((a, i) => { if (it.acc[a]) { const m = itemMesh({ t: "acc", key: a, n: it.acc[a] }); m.scale.setScalar(.6); m.position.set(-.18 + i * .06, .02, .12); g.add(m); } });
+      break;
+    }
     case "skim": g.add(skimMesh()); break;
     case "potpack": { const m = foodMesh("potS"); if (!it.full) m.children[1].visible = false; g.add(m); break; }
     case "cup": g.add(cupMesh(it.size, it.drink, it.lid)); break;
@@ -718,6 +776,7 @@ function refreshHand() {
     if (H.L) { const m = itemMesh(H.L); m.scale.setScalar(.8); m.position.y = .02; handL.add(m); }
   }
   armL.visible = !!H.L;
+  if (typeof updateHS === "function") updateHS();
   $("#hand").textContent = tw ? `両手：${itemName(tw)}` : `左手：${H.L ? itemName(H.L) : "なし"}　右手：${H.R ? itemName(H.R) : "なし"}`;
 }
 
@@ -838,7 +897,7 @@ function needsOf(o) {
 function newOrder() {
   while (queue.length < 3) { const o = makeOrder(); queue.push(o); if (started && role === "pack") chat("レジ", `${o.no}番 ${modeName(o)}、${o.lines.map(l => l.name).join("、")} お願いします`); }
   order = queue[0];
-  if (role !== "fry") $("#order").innerHTML = `注文 <b>${order.no}</b>　<span style="color:${order.mode === "in" ? "#7CFC9A" : "#8fd0ff"};font-weight:800">${modeName(order)}</span><br>` + order.lines.map(l => `<b>${l.name}</b>${l.sub ? `<small>（${l.sub}）</small>` : ""}`).join("<br>");
+  if (role !== "fry") $("#order").innerHTML = queue.map(o => `<div><b>${o.no}</b> <span style="color:${o.mode === "in" ? "#7CFC9A" : "#8fd0ff"};font-weight:800">${modeName(o)}</span>　${o.lines.map(l => `${l.name}${l.sub ? `<small>（${l.sub}）</small>` : ""}`).join("・")}</div>`).join("");
   drawBoards();
 }
 function drawBoards() {
@@ -846,114 +905,226 @@ function drawBoards() {
   g.fillStyle = "#08111c"; g.fillRect(0, 0, 1024, 256);
   queue.slice(0, 3).forEach((o, i) => {
     const x = 12 + i * 337;
-    g.fillStyle = i === 0 ? "#1c3352" : "#16263b"; g.fillRect(x, 10, 325, 236);
-    g.strokeStyle = i === 0 ? "#67b0ff" : "#27405f"; g.lineWidth = 4; g.strokeRect(x, 10, 325, 236);
-    g.textBaseline = "top"; g.fillStyle = "#fff"; g.font = "900 46px sans-serif"; g.fillText(String(o.no), x + 14, 18);
-    g.fillStyle = o.mode === "in" ? "#7CFC9A" : "#4fc3f7"; g.font = "800 28px sans-serif"; g.fillText(modeName(o), x + 140, 30);
-    g.fillStyle = "#e8eef6";
-    o.lines.slice(0, 3).forEach((l, k) => { let fs = 34; g.font = `800 ${fs}px sans-serif`; while (g.measureText(l.name).width > 300 && fs > 18) { fs -= 2; g.font = `800 ${fs}px sans-serif`; } g.fillText(l.name, x + 12, 82 + k * 54); });
+    g.fillStyle = "#16263b"; g.fillRect(x, 10, 325, 236);
+    g.strokeStyle = "#27405f"; g.lineWidth = 4; g.strokeRect(x, 10, 325, 236);
+    g.textBaseline = "top"; g.fillStyle = "#fff"; g.font = "900 44px sans-serif"; g.fillText(String(o.no), x + 14, 16);
+    g.fillStyle = o.mode === "in" ? "#7CFC9A" : "#4fc3f7"; g.font = "800 28px sans-serif"; g.fillText(modeName(o), x + 140, 26);
+    let y = 72;
+    const fitText = (t, max, fs0, col) => { let fs = fs0; g.font = `800 ${fs}px sans-serif`; while (g.measureText(t).width > max && fs > 14) { fs -= 2; g.font = `800 ${fs}px sans-serif`; } g.fillStyle = col; g.fillText(t, x + 12, y); y += fs + 6; };
+    o.lines.forEach(l => { if (y > 220) return; fitText(l.name, 300, 30, "#e8eef6"); if (l.sub && y < 220) fitText("　" + l.sub, 290, 22, "#9fc3e6"); });
   });
   btex.needsUpdate = true;
 }
 
-/* ====================== 商品渡し台（今の注文を組み立てる） ====================== */
-let ASM = null;
-function resetAsm() { ASM = { bags: [], loose: [], drinks: [], tray: false, basket: null, trayItems: {}, acc: { napkin: 0, oshibori: 0, ketchup: 0, spoon: 0 } }; drawAsm(); }
-function fitBag(cls) { for (let i = 0; i < ASM.bags.length; i++) if (fillOf(ASM.bags[i].type, [...bagCls(ASM.bags[i]), ...cls]) <= 1 + 1e-9) return i; return -1; }
-const NOBAG = () => (ASM.bags.length ? "袋に入りきらない（ペーパーバッグか、袋をもう1つ出す）" : "先に袋（ミニバッグ／ペーパーバッグ）を出す");
-function placeOne(it) {   // 手に持った物を渡し台へ。だめなら理由を返す
-  const inn = order.mode === "in", N = needsOf(order);
-  switch (it.t) {
-    case "pack": {
-      if (BAGS[it.key]) { if (inn) return "イートインは袋じゃなくトレー"; ASM.bags.push({ type: it.key, inner: [], items: { ...it.items } }); return null; }
-      if (it.key === "basket") { if (!inn) return "バスケットはイートイン用"; if (!ASM.tray) return "先にトレーを置く"; if (ASM.basket) return "バスケットはもうある"; ASM.basket = it; return null; }
-      if (!Object.keys(it.items).length) return "包材が空";
-      if (inn) return "イートインのチキン・ビスケット・ナゲットはバスケット（パーチメントを敷く）";
-      if (NEEDBAG[it.key]) { const b = fitBag([it.key]); if (b < 0) return NOBAG(); ASM.bags[b].inner.push(it); return null; }
-      ASM.loose.push(it); return null;
-    }
-    case "food": {
-      const k = it.key;
-      if (PIECE_CAT[k]) return `${FOOD[k].name}は${inn ? "バスケット" : "ピースバッグなどの包材"}に入れてから`;
-      if (inn) {
-        if (!ASM.tray) return "先にトレーを置く";
-        if (k === "potS") { if (!ASM.basket) return "イートインのポテトはバスケットへ"; ASM.basket.items.potS = (ASM.basket.items.potS || 0) + it.n; return null; }
-        ASM.trayItems[k] = (ASM.trayItems[k] || 0) + it.n; return null;
-      }
-      while (it.n > 0) { const b = fitBag([ITEM_CLS[k]]); if (b < 0) return NOBAG(); ASM.bags[b].items[k] = (ASM.bags[b].items[k] || 0) + 1; it.n--; }
-      return null;
-    }
-    case "cup":
-      if (!it.drink) return "まだ注いでいない"; if (!it.lid) return "リッド（ふた）をしてから";
-      if (inn) { if (!ASM.tray) return "先にトレーを置く"; if (N.napkin && ASM.acc.napkin < N.napkin) return "ペナプを先に敷く（ペナプの上にドリンク）"; }
-      ASM.drinks.push(it); return null;
-    case "acc":
-      if (inn && !ASM.tray) return "先にトレーを置く";
-      ASM.acc[it.key] += it.n; return null;
-  }
-  return "それは渡し台に置かない";
-}
-const sameCounts = (a, b) => { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if ((a[k] || 0) !== (b[k] || 0)) return false; return true; };
-function checkServe(o, A) {
-  const N = needsOf(o), E = [];
+/* ====================== 提供台・作業台 ====================== */
+const newPack = key => ({ t: "pack", key, parch: 0, items: {}, inner: [], acc: {} });
+const newTray = () => ({ t: "etray", basket: null, items: {}, drinks: [], acc: {} });
+const STAGE = { tray: null, items: [] };   // 提供台の上
+const addN = (m, k, n) => { m[k] = (m[k] || 0) + n; };
+function diffCounts(need, have) { const miss = {}, extra = {}; for (const k of new Set([...Object.keys(need), ...Object.keys(have)])) { const d = (need[k] || 0) - (have[k] || 0); if (d > 0) miss[k] = d; else if (d < 0) extra[k] = -d; } return { miss, extra }; }
+const drinkKey = d => `${d.drink}${d.size}`;
+function evalOrder(o, U) {   // U：トレー（イートイン）か提供台の品（テイクアウト）。足りない物・違う物を返す
+  const N = needsOf(o), miss = [], wrong = [];
+  const diff = (need, have, nm, pre) => { const r = diffCounts(need, have); Object.entries(r.miss).forEach(([k, n]) => miss.push(`${pre || ""}${nm(k)}${n}`)); Object.entries(r.extra).forEach(([k, n]) => wrong.push(`${pre || ""}${nm(k)}が${n}多い`)); };
   if (o.mode === "in") {
-    if (!A.tray) E.push("イートインはトレーにのせる");
-    const needB = {}; N.pieces.forEach(c => { const k = CATKEY[c.cat]; needB[k] = (needB[k] || 0) + c.n; }); if (N.items.potS) needB.potS = N.items.potS;
-    if (Object.keys(needB).length) {
-      if (!A.basket) E.push("チキン・ポテトはバスケット（パーチメントをズラして折る）");
-      else { if (!A.basket.parch) E.push("バスケットにパーチメント"); if (!sameCounts(needB, A.basket.items)) E.push(`バスケット：${countsText(needB)}`); }
-    } else if (A.basket) E.push("バスケットはいらない");
-    const needT = { ...N.items }; delete needT.potS;
-    if (!sameCounts(needT, A.trayItems)) E.push(`トレーの単品：${countsText(needT) || "なし"}`);
+    const T = U.tray, needB = {};
+    N.pieces.forEach(c => addN(needB, CATKEY[c.cat], c.n)); if (N.items.potS) needB.potS = N.items.potS;
+    if (Object.keys(needB).length) { if (!T.basket) miss.push("バスケット（パーチメントを敷く）"); else if (!T.basket.parch) wrong.push("バスケットにパーチメント"); }
+    else if (T.basket) wrong.push("バスケットはいらない");
+    if (T.basket || !Object.keys(needB).length) diff(needB, T.basket ? T.basket.items : {}, fname, "バスケットの");
+    else Object.entries(needB).forEach(([k, n]) => miss.push(`${fname(k)}${n}`));
+    const needT = { ...N.items }; delete needT.potS; diff(needT, T.items, fname);
   } else {
-    const conts = [...A.loose, ...A.bags.flatMap(b => b.inner)], used = new Set();
+    const conts = [...U.boxes, ...U.bags.flatMap(b => b.inner)], used = new Set();
     N.pieces.forEach(c => {
-      const k = CATKEY[c.cat];
+      const k = CATKEY[c.cat], ok = allowedConts(c.cat, c.n);
       const i = conts.findIndex((p, j) => !used.has(j) && p.items[k] === c.n && Object.keys(p.items).length === 1);
-      if (i < 0) { E.push(`${CAT_NAME[c.cat]} ${c.n}個の包材がない`); return; }
-      used.add(i); const p = conts[i], ok = allowedConts(c.cat, c.n);
-      if (!ok.includes(p.key)) E.push(`${CAT_NAME[c.cat]} ${c.n}個は ${ok.map(x => PACK[x].name).join("／")}`);
-      const pc = BOXES[p.key] || 0; if (p.parch < pc) E.push(`${PACK[p.key].name}にパーチメント${pc > 1 ? pc + "枚" : ""}`);
+      if (i < 0) { miss.push(`${CAT_NAME[c.cat]}${c.n}個（${ok.map(x => PACK[x].name).join("／")}${ok.some(x => NEEDBAG[x]) ? "→袋" : ""}）`); return; }
+      used.add(i); const p = conts[i];
+      if (!ok.includes(p.key)) wrong.push(`${CAT_NAME[c.cat]}${c.n}個は${ok.map(x => PACK[x].name).join("／")}`);
+      if (p.parch < (BOXES[p.key] || 0)) wrong.push(`${PACK[p.key].name}にパーチメント${BOXES[p.key] > 1 ? BOXES[p.key] + "枚" : ""}`);
     });
-    if (used.size < conts.length) E.push("余計な包材がある");
-    const bagItems = {}; A.bags.forEach(b => Object.entries(b.items).forEach(([k, n]) => { bagItems[k] = (bagItems[k] || 0) + n; }));
-    if (!sameCounts(N.items, bagItems)) E.push(`袋の単品：${countsText(N.items) || "なし"}`);
-    A.bags.forEach(b => { const cls = bagCls(b); if (!cls.length) E.push("空の袋がある"); else if (b.type === "paperBag" && fillOf("miniBag", cls) <= 1 + 1e-9) E.push("その量ならミニバッグ"); });
+    if (used.size < conts.length) wrong.push("余計な包材");
+    const bagItems = {}; U.bags.forEach(b => Object.entries(b.items).forEach(([k, n]) => addN(bagItems, k, n)));
+    diff(N.items, bagItems, fname);
+    U.bags.forEach(b => { const cls = bagCls(b); if (!cls.length) { if (!Object.keys(b.acc).length) wrong.push("空の袋"); } else if (b.key === "paperBag" && fillOf("miniBag", cls) <= 1 + 1e-9) wrong.push("その量ならミニバッグ"); });
   }
-  const want = N.drinks.map(d => `${d.drink}${d.size}`).sort().join("・"), got = A.drinks.map(d => `${d.drink}${d.size}`).sort().join("・");
-  if (want !== got) E.push(`ドリンク：${want || "なし"}`);
-  if (A.acc.napkin !== N.napkin) E.push(`ペナプ ${N.napkin}枚（${o.lines.map(l => `${l.name}→${l.napkin}`).join("、")}）`);
-  for (const [k, why] of [["oshibori", "イートインのチキン：1Pは1つ、2P以上は2Pに1つ"], ["ketchup", "ナゲット5Pに1つ"], ["spoon", "コールスロー1つに1本"]])
-    if (A.acc[k] !== N[k]) E.push(`${ACC[k]} ${N[k]}（${why}）`);
-  return E;
+  const nd = {}, hd = {}; N.drinks.forEach(d => addN(nd, drinkKey(d), 1)); U.drinks.forEach(d => addN(hd, drinkKey(d), 1));
+  diff(nd, hd, k => k);
+  diff({ napkin: N.napkin, oshibori: N.oshibori, ketchup: N.ketchup, spoon: N.spoon }, U.acc, k => ACC[k]);
+  return { miss, wrong, score: miss.length + wrong.length };
 }
-function drawAsm() {
+function stageUnit() {
+  if (STAGE.tray) return { tray: STAGE.tray, drinks: STAGE.tray.drinks, acc: STAGE.tray.acc };
+  const bags = STAGE.items.filter(x => x.t === "pack" && BAGS[x.key]), boxes = STAGE.items.filter(x => x.t === "pack" && !BAGS[x.key]), drinks = STAGE.items.filter(x => x.t === "cup"), acc = {};
+  STAGE.items.filter(x => x.t === "acc").forEach(a => addN(acc, a.key, a.n));
+  bags.forEach(b => Object.entries(b.acc || {}).forEach(([k, n]) => addN(acc, k, n)));
+  return { bags, boxes, drinks, acc };
+}
+function stagePut(it) {   // 提供台に置く。だめなら理由
+  if (it.t === "etray") { if (STAGE.tray || STAGE.items.length) return "提供台がふさがっている（先に提供するか、手に戻す）"; STAGE.tray = it; return null; }
+  if (STAGE.tray) return "提供台にトレーがある（先に提供するか、手に戻す）";
+  if (it.t === "pack") {
+    if (it.key === "basket") return "バスケットはトレーにのせる（作業台で）";
+    if (NEEDBAG[it.key]) return `${PACK[it.key].name}は袋に入れてから（作業台で）`;
+    if (!BAGS[it.key] && !Object.keys(it.items).length) return "包材が空";
+    STAGE.items.push(it); return null;
+  }
+  if (it.t === "cup") { if (!it.drink) return "まだ注いでいない"; if (!it.lid) return "リッドをしてから"; STAGE.items.push(it); return null; }
+  if (it.t === "acc") { STAGE.items.push(it); return null; }
+  if (it.t === "food") return `${fname(it.key)}は袋かトレーに入れてから（作業台で）`;
+  return "それは提供台に置かない";
+}
+function stageText() { return STAGE.tray ? itemName(STAGE.tray) : STAGE.items.map(itemName).join("／") || "なし"; }
+function serveTry(o) {   // 選んだ番号で提供
+  if (!STAGE.tray && !STAGE.items.length) { say("in", "提供台に何もない"); return false; }
+  if ((o.mode === "in") !== !!STAGE.tray) { say("ng", `${o.no}番は${modeName(o)}`, o.mode === "in" ? "トレーにのせて提供" : "袋で提供（トレーなし）"); return false; }
+  const r = evalOrder(o, stageUnit());
+  if (r.score) {
+    say("ng", `${o.no}番：まだ提供できない`, [r.miss.length ? "足りない：" + r.miss.join("・") : "", r.wrong.length ? "違う：" + r.wrong.join("・") : ""].filter(Boolean).join("／"));
+    if (STAGE.tray && !H.L && !H.R) { H.R = STAGE.tray; H.L = BOTH; STAGE.tray = null; drawStage(); refreshHand(); }
+    return false;
+  }
+  queue.splice(queue.indexOf(o), 1);
+  STAGE.tray = null; STAGE.items = []; drawStage();
+  say("ok", `${o.no}番 提供！`);
+  chat("レジ", `${o.no}番でお待ちのお客様、お待たせいたしました。${o.mode === "in" ? "ごゆっくりどうぞ。" : "ありがとうございました。"}`);
+  newOrder(); return true;
+}
+function stageBack() {   // 提供台から1つ手に戻す
+  if (STAGE.tray) { if (H.L || H.R) return say("in", "両手を空けてから"); H.R = STAGE.tray; H.L = BOTH; STAGE.tray = null; }
+  else { const it = STAGE.items[STAGE.items.length - 1]; if (!it) return say("in", "提供台に何もない"); if (!give(it)) return; STAGE.items.pop(); }
+  drawStage(); refreshHand();
+}
+function drawStage() {
   asmG.clear();
-  const objs = [];
-  const add = (m, w) => objs.push([m, w]);
-  if (ASM.tray) { const t = new THREE.Mesh(new THREE.BoxGeometry(.5, .02, .36), M.etray); t.position.y = .02; asmG.add(t); }
-  if (ASM.acc.napkin) { const n = new THREE.Mesh(new THREE.BoxGeometry(.12, .003 * ASM.acc.napkin + .002, .12), M.white); n.position.y = .003 * ASM.acc.napkin / 2; add(n, .13); }
-  if (ASM.basket) { const g = packMesh("basket"); gridPos(Math.min(6, Object.values(ASM.basket.items).reduce((a, b) => a + b, 0)), .16, .1).forEach(([px, pz]) => { const m = foodMesh("chicken"); m.scale.multiplyScalar(.6); m.position.set(px, .03, pz); g.add(m); }); add(g, .23); }
-  Object.entries(ASM.trayItems).forEach(([k, n]) => { for (let i = 0; i < n; i++) add(foodMesh(k), .1); });
-  ASM.bags.forEach(b => add(packMesh(b.type), b.type === "paperBag" ? .25 : .17));
-  ASM.loose.forEach(p => add(packMesh(p.key), .24));
-  ASM.drinks.forEach(d => add(cupMesh(d.size, d.drink, d.lid), .1));
-  for (const k of ["oshibori", "ketchup", "spoon"]) if (ASM.acc[k]) add(itemMesh({ t: "acc", key: k, n: ASM.acc[k] }), .1);
-  let x = -.42, z = -.08;
-  objs.forEach(([m, w]) => { if (x + w > .44) { x = -.42; z += .2; } m.position.x += x + w / 2; m.position.z += z; m.position.y += ASM.tray ? .03 : .01; asmG.add(m); x += w + .01; });
+  const list = STAGE.tray ? [STAGE.tray] : STAGE.items;
+  let x = -.36, z = -.1;
+  list.forEach(it => { const w = it.t === "etray" ? .44 : it.t === "pack" ? (it.key === "paperBag" ? .25 : .2) : .1; if (x + w > .4) { x = -.36; z += .2; } const m = itemMesh(it); m.position.set(x + w / 2, .01, it.t === "etray" ? 0 : z); asmG.add(m); x += w + .01; });
   setRoot(asmG, handoff);
 }
+// --- 提供の画面（番号を選んで「提供」） ---
+let svSel = null;
+function openServe() {
+  if (!STAGE.tray && !STAGE.items.length) return say("in", "提供台に何もない", "できたトレーや袋を持って提供台をタップ");
+  svSel = null; $("#svGo").disabled = true;
+  $("#svNow").textContent = "提供台：" + stageText();
+  $("#svList").innerHTML = queue.map((o, i) => `<button class="ob" data-i="${i}"><b>${o.no}</b>　${modeName(o)}<br><small>${o.lines.map(lineText).join("・")}</small></button>`).join("");
+  $("#serve").classList.add("on");
+}
+const closeServe = () => $("#serve").classList.remove("on");
+$("#svList").addEventListener("click", e => { const b = e.target.closest(".ob"); if (!b) return; svSel = queue[+b.dataset.i]; document.querySelectorAll(".ob").forEach(x => x.classList.toggle("sel", x === b)); $("#svGo").disabled = false; });
+$("#svGo").addEventListener("click", () => { if (svSel) { serveTry(svSel); closeServe(); } });
+$("#svBack").addEventListener("click", () => { stageBack(); if (!STAGE.tray && !STAGE.items.length) closeServe(); else $("#svNow").textContent = "提供台：" + stageText(); });
+$("#svClose").addEventListener("click", closeServe);
+
+// --- カウンターの作業台：上から見て、ドラッグで置く・入れる ---
+const WT = { items: [] };   // { it, x, z }
+let wtMode = false, drag = null;
+const wtCam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .05, 10);
+const wtRay = new THREE.Raycaster();
+const wtR = it => it.t === "etray" ? .23 : it.t === "pack" ? (it.key === "paperBag" ? .14 : NEEDBAG[it.key] ? .08 : .12) : it.t === "cup" ? .06 : .07;
+function wtCamFit() {
+  const a = innerWidth / innerHeight, t = Math.tan(25 * Math.PI / 180), w = WTX1 - WTX0 + .1, d = (WTZ1 - WTZ0 + .06) * innerHeight / Math.max(120, innerHeight - 160);
+  const h = Math.max(d / 2 / t, w / 2 / (t * a)), cx = (WTX0 + WTX1) / 2, cz = (WTZ0 + WTZ1) / 2 + .01 * innerHeight / 390;
+  wtCam.aspect = a; wtCam.updateProjectionMatrix(); wtCam.position.set(cx, WH + h, cz); wtCam.up.set(0, 0, 1); wtCam.lookAt(cx, WH, cz);
+}
+function combine(T, S) {   // S を T の中へ。だめなら理由
+  if (T.t === "etray") {
+    if (S.t === "pack" && S.key === "basket") { if (T.basket) return "バスケットはもうある"; T.basket = S; return null; }
+    if (S.t === "pack") return BAGS[S.key] ? "イートインは袋に入れない" : "イートインのチキンなどはバスケット（パーチメント）に入れる";
+    if (S.t === "food") {
+      if (PIECE_CAT[S.key] || S.key === "potS") { if (!T.basket) return `${fname(S.key)}はバスケットへ（先にバスケットをトレーに）`; const e = canAdd(T.basket, S.key, S.n); if (e) return e; addN(T.basket.items, S.key, S.n); return null; }
+      addN(T.items, S.key, S.n); return null;
+    }
+    if (S.t === "cup") { if (!S.drink) return "まだ注いでいない"; if (!S.lid) return "リッドをしてから"; if (!T.acc.napkin && queue.some(o => o.mode === "in" && needsOf(o).napkin > 0)) return "ペナプを先に敷く（ペナプの上にドリンク）"; T.drinks.push(S); return null; }
+    if (S.t === "acc") { addN(T.acc, S.key, S.n); return null; }
+    return "トレーにのせない";
+  }
+  if (T.t === "pack" && BAGS[T.key]) {
+    if (S.t === "pack" && NEEDBAG[S.key]) { if (!Object.keys(S.items).length) return "包材が空"; if (fillOf(T.key, [...bagCls(T), S.key]) > 1 + 1e-9) return `${PACK[T.key].name}に入りきらない`; T.inner.push(S); return null; }
+    if (S.t === "pack") return BAGS[S.key] ? "袋に袋は入れない" : S.key === "basket" ? "バスケットはイートイン用" : "箱は袋に入れずそのまま";
+    if (S.t === "food") { const e = canAdd(T, S.key, S.n); if (e) return e; addN(T.items, S.key, S.n); return null; }
+    if (S.t === "acc") { addN(T.acc, S.key, S.n); return null; }
+    return S.t === "cup" ? "ドリンクは袋に入れない" : "袋に入れない";
+  }
+  if (T.t === "pack") {
+    if (S.t === "food") { const e = canAdd(T, S.key, S.n); if (e) return e; addN(T.items, S.key, S.n); return null; }
+    return `${PACK[T.key].name}には入れない`;
+  }
+  if (T.t === "food" && S.t === "food" && T.key === S.key) { T.n += S.n; return null; }
+  if (T.t === "acc" && S.t === "acc" && T.key === S.key) { T.n += S.n; return null; }
+  return "そこには入れない";
+}
+const srcItem = src => src.e ? src.e.it : src.h === "B" ? twoHeld() : H[src.h];
+function removeSrc(src) { if (src.e) WT.items.splice(WT.items.indexOf(src.e), 1); else if (src.h === "B") H.L = H.R = null; else H[src.h] = null; refreshHand(); drawWT(); }
+function wtAt(p, except) { let best = -1, br = 9; WT.items.forEach((e, i) => { if (e === except) return; const r = wtR(e.it), d = Math.hypot(e.x - p.x, e.z - p.z); if (d <= r && r < br) { best = i; br = r; } }); return best; }
+const inTable = p => p.x > WTX0 && p.x < WTX1 && p.z > WTZ0 && p.z < WTZ1;
+function wtDrop(src, p) {   // 作業台の p に落とす：物の上なら中へ、空いていれば置く
+  const it = srcItem(src); if (!it) return "何も持っていない";
+  const ti = wtAt(p, src.e);
+  if (ti >= 0) { const err = combine(WT.items[ti].it, it); if (err) return err; removeSrc(src); return null; }
+  if (!inTable(p)) return "作業台の外";
+  if (src.e) { src.e.x = p.x; src.e.z = p.z; drawWT(); return null; }
+  WT.items.push({ it, x: p.x, z: p.z }); removeSrc(src); return null;
+}
+function wtToHand(e, h) {   // 作業台の物を手に取る
+  if (TWO[e.it.t]) { if (H.L || H.R) return "トレーは両手で持つ（両手を空けて）"; H.R = e.it; H.L = BOTH; }
+  else { if (H[h]) h = other(h); if (H[h]) return "手がふさがっている"; H[h] = e.it; }
+  WT.items.splice(WT.items.indexOf(e), 1); refreshHand(); drawWT(); return null;
+}
+const esc = t => String(t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function drawWT() {
+  wtG.clear();
+  WT.items.forEach(e => { const m = itemMesh(e.it); m.position.set(e.x, WH + .008, e.z); wtG.add(m); });
+  $("#wtTags").innerHTML = WT.items.map(e => `<div class="tg">${esc(itemName(e.it))}</div>`).join("");
+}
+function placeTags() {
+  const tags = $("#wtTags").children, v = new THREE.Vector3();
+  WT.items.forEach((e, i) => { const tg = tags[i]; if (!tg) return; v.set(e.x, WH + .05, e.z - wtR(e.it) - .02).project(wtCam); tg.style.left = ((v.x + 1) / 2 * innerWidth) + "px"; tg.style.top = ((1 - v.y) / 2 * innerHeight) + "px"; });
+}
+function updateHS() {
+  const tw = twoHeld();
+  for (const h of ["L", "R"]) $("#hs" + h).innerHTML = `<i>${tw ? "両手" : h === "L" ? "左手" : "右手"}</i>${esc(tw ? itemName(tw) : H[h] ? itemName(H[h]) : "なし")}`;
+}
+function enterWT() {
+  wtMode = true; closeServe(); $("#wt").classList.add("on"); document.body.classList.add("wtm");
+  for (const id of ["#stick", "#drop", "#swap", "#cross", "#aim"]) $(id).style.display = "none";
+  mvx = mvy = 0; wtCamFit(); drawWT(); updateHS();
+}
+function exitWT() {
+  wtMode = false; drag = null; $("#ghost").style.display = "none"; $("#wt").classList.remove("on"); document.body.classList.remove("wtm");
+  for (const id of ["#stick", "#drop", "#swap", "#cross", "#aim"]) $(id).style.display = "";
+}
+function wtPoint(cx, cy) {
+  wtRay.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), wtCam);
+  const o = wtRay.ray.origin, d = wtRay.ray.direction, t = (WH - o.y) / d.y; return { x: o.x + d.x * t, z: o.z + d.z * t };
+}
+function startDrag(src, x, y) { if (!srcItem(src)) return; drag = { src, x0: x, y0: y }; const g = $("#ghost"); g.textContent = itemName(srcItem(src)); g.style.display = "block"; g.style.left = x + "px"; g.style.top = y + "px"; }
+function endDrag(x, y) {
+  const d = drag; drag = null; $("#ghost").style.display = "none"; if (!d) return;
+  if (Math.hypot(x - d.x0, y - d.y0) < 8) return say("in", itemName(srcItem(d.src)));
+  const el = document.elementFromPoint(x, y);
+  if (el && el.closest("#wtTrash")) { removeSrc(d.src); return say("in", "捨てた"); }
+  const hs = el && el.closest(".hs");
+  if (hs) { if (d.src.e) { const e = wtToHand(d.src.e, hs.dataset.h); if (e) say("in", e); } return; }
+  const err = wtDrop(d.src, wtPoint(x, y)); if (err) say("ng", err);
+}
+for (const h of ["L", "R"]) $("#hs" + h).addEventListener("pointerdown", e => { e.preventDefault(); startDrag({ h: twoHeld() ? "B" : h }, e.clientX, e.clientY); });
+addEventListener("pointermove", e => { if (drag) { const g = $("#ghost"); g.style.left = e.clientX + "px"; g.style.top = e.clientY + "px"; } });
+addEventListener("pointerup", e => { if (drag) endDrag(e.clientX, e.clientY); });
+$("#wtBack").addEventListener("click", exitWT);
 
 /* ====================== タップしたときの動き ====================== */
 const FRY_ONLY = { fryer: 1, fryTimer: 1, frz: 1, batter: 1, rack: 1, skim: 1, well: 1, potPack: 1, oven: 1, trayStack: 1, wc: 1, burger: 1, caseTimer: 1, spot: 1 };
-const PACK_ONLY = { handoff: 1, pack: 1, dbtn: 1, nozzle: 1, cupStack: 1, lid: 1, acc: 1, slaw: 1, etrayStack: 1 };
+const PACK_ONLY = { wtable: 1, handoff: 1, pack: 1, dbtn: 1, nozzle: 1, cupStack: 1, lid: 1, acc: 1, slaw: 1, etrayStack: 1 };
 const ACT = {};
 // --- パッキング ---
 function canAdd(p, k, n) {   // 包材 p に商品 k を n 個入れられる？
   if (p.key === "basket") { if (!(PIECE_CAT[k] || k === "potS")) return `${fname(k)}はトレーに直接のせる`; if (!p.parch) return "バスケットにパーチメントを先に（ズラして折る）"; return null; }
   if (BAGS[p.key]) {
     if (!ITEM_CLS[k]) return `${FOOD[k].name}は先にピースバッグなどの包材へ`;
-    if (fillOf(p.key, [...bagCls({ inner: [], items: p.items }), ...Array(n).fill(ITEM_CLS[k])]) > 1 + 1e-9) return `${PACK[p.key].name}に入りきらない`;
+    if (fillOf(p.key, [...bagCls({ inner: p.inner || [], items: p.items }), ...Array(n).fill(ITEM_CLS[k])]) > 1 + 1e-9) return `${PACK[p.key].name}に入りきらない`;
     return null;
   }
   const cat = PIECE_CAT[k];
@@ -991,15 +1162,15 @@ ACT.pack = info => {
   }
   const fh = findHeld(x => x.t === "food");
   if (fh) {
-    const f = H[fh], p = { t: "pack", key, parch: 0, items: {} }, e = canAdd(p, f.key, f.n);
+    const f = H[fh], p = newPack(key), e = canAdd(p, f.key, f.n);
     if (e) return say("ng", e);
     p.items[f.key] = f.n; H[fh] = p; return;
   }
-  give({ t: "pack", key, parch: 0, items: {} });
+  give(newPack(key));
 };
 ACT.etrayStack = () => {
   const tw = twoHeld(); if (tw && tw.t === "etray") { H.L = H.R = null; return say("in", "トレーを戻した"); }
-  give({ t: "etray" });
+  give(newTray());
 };
 ACT.acc = info => {
   const h = findHeld(x => x.t === "acc" && x.key === info.key);
@@ -1031,25 +1202,17 @@ ACT.lid = info => {
   if (CUPS[c.size].lid !== info.lid) return say("ng", "違います", "Sはリッド300、M・Lはリッド505");
   c.lid = info.lid; say("in", `リッド${info.lid}をした（↑をつなぎ目に）`);
 };
+ACT.wtable = () => enterWT();
 ACT.handoff = () => {
   const tw = twoHeld();
-  if (tw) {
-    if (tw.t !== "etray") return say("in", "それは渡し台に置かない");
-    if (order.mode !== "in") return say("ng", "テイクアウトはトレーなし", "袋に入れる");
-    if (ASM.tray) return say("in", "トレーはもうある");
-    ASM.tray = true; H.L = H.R = null; drawAsm(); return say("ok", "トレーを置いた", "ペナプを先に敷く（ドリンクはペナプの上）");
-  }
+  if (tw) { const e = stagePut(tw); if (e) return say("ng", e); H.L = H.R = null; drawStage(); refreshHand(); return openServe(); }
   const hs = ["R", "L"].filter(h => H[h] && H[h] !== BOTH);
   if (hs.length) {
     let err = null;
-    for (const h of hs) { const e = placeOne(H[h]); if (!e) { H[h] = null; drawAsm(); return; } drawAsm(); err = err || e; }
+    for (const h of hs) { const e = stagePut(H[h]); if (!e) { H[h] = null; drawStage(); return say("in", "提供台に置いた", "そろったら手ぶらで提供台をタップ → 番号を選んで提供"); } err = err || e; }
     return say("ng", err);
   }
-  const errs = checkServe(order, ASM);
-  if (errs.length) return say("ng", "まだ・違うところ", errs.slice(0, 3).join("／"));
-  say("ok", `${order.no}番 できた！`);
-  chat("レジ", `${order.no}番でお待ちのお客様、お待たせいたしました。${order.mode === "in" ? "ごゆっくりどうぞ。" : "ありがとうございました。"}`);
-  queue.shift(); newOrder(); resetAsm();
+  openServe();
 };
 // --- フライヤー：冷蔵庫・網かご・揚げ網・トレー ---
 ACT.frz = info => {
@@ -1334,16 +1497,20 @@ function tick() {
       }
     }
   } else {
-    // パッキングの人（自動）：注文どおりにケースの手前（古い方）から取っていく
+    // パッキングの人（自動）：パックできる分は先にパック（手前＝古い方から）。そろった注文から出す
     tAcc.pack += .25;
     if (tAcc.pack >= 7) {
       tAcc.pack = 0;
-      const o = queue[0], need = stockNeeds(o), short = Object.keys(need).filter(k => slotTotal(k) < need[k]);
-      if (!short.length) {
-        Object.entries(need).forEach(([k, n]) => { for (let i = 0; i < n; i++) slotTakeOne(k); });
-        if (Math.random() < .5) chat("カウンター", `${o.no}番できました！`);
-        queue.shift(); newOrder();
-      } else if (!o.shout) { o.shout = true; chat("カウンター", `${short.map(fname).join("・")}足りない！`); }
+      const rem = o => { const need = stockNeeds(o), got = o.got || (o.got = {}), r = {}; Object.entries(need).forEach(([k, n]) => { if (n > (got[k] || 0)) r[k] = n - (got[k] || 0); }); return r; };
+      const take = (o, k, n) => { for (let i = 0; i < n; i++) slotTakeOne(k); o.got[k] = (o.got[k] || 0) + n; };
+      const o0 = queue[0];
+      Object.entries(rem(o0)).forEach(([k, n]) => take(o0, k, Math.min(n, slotTotal(k))));
+      queue.slice(1).forEach(o => { const r = rem(o); if (Object.entries(r).every(([k, n]) => slotTotal(k) >= n)) Object.entries(r).forEach(([k, n]) => take(o, k, n)); });
+      const doneO = queue.filter(o => !Object.keys(rem(o)).length);
+      doneO.forEach(o => { queue.splice(queue.indexOf(o), 1); if (Math.random() < .5) chat("カウンター", `${o.no}番できました！`); });
+      if (doneO.length) newOrder();
+      const short = Object.keys(rem(queue[0]));
+      if (short.length && !queue[0].shout) { queue[0].shout = true; chat("カウンター", `${short.map(fname).join("・")}足りない！（できる分はパックしてる）`); }
     }
     $("#order").innerHTML = "ケースの在庫<br>" + KEYS.map(k => { const n = slotTotal(k); return `<span style="color:${n <= 2 ? "#ff6b6b" : "#fff"}">${fname(k)} ${n}</span>`; }).join("　");
   }
@@ -1385,9 +1552,9 @@ function stickMove(e) {
   if (d > R) { dx *= R / d; dy *= R / d; }
   knob.style.transform = `translate(${dx}px, ${dy}px)`; mvx = dx / R; mvy = dy / R;
 }
-renderer.domElement.addEventListener("pointerdown", e => { looks.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }); renderer.domElement.setPointerCapture(e.pointerId); });
+renderer.domElement.addEventListener("pointerdown", e => { if (wtMode) { const i = wtAt(wtPoint(e.clientX, e.clientY)); if (i >= 0) startDrag({ e: WT.items[i] }, e.clientX, e.clientY); return; } looks.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }); renderer.domElement.setPointerCapture(e.pointerId); });
 renderer.domElement.addEventListener("pointermove", e => {
-  const L = looks.get(e.pointerId); if (!L) return;
+  const L = looks.get(e.pointerId); if (!L || wtMode) return;
   const sens = e.pointerType === "mouse" ? .004 : .0055;
   P.yaw -= (e.clientX - L.x) * sens; P.pitch -= (e.clientY - L.y) * sens;
   P.pitch = Math.max(-1.45, Math.min(1.45, P.pitch)); L.x = e.clientX; L.y = e.clientY;
@@ -1398,7 +1565,6 @@ const lookEnd = e => {
 };
 renderer.domElement.addEventListener("pointerup", lookEnd); renderer.domElement.addEventListener("pointercancel", e => looks.delete(e.pointerId));
 function dropAction() {
-  if (!H.L && !H.R && role === "pack" && target && target.userData.pick.kind === "handoff") { resetAsm(); return say("in", "渡し台を片づけた（やり直し）"); }
   if (twoHeld()) H.L = H.R = null; else if (H.R) H.R = null; else H.L = null;
   refreshHand();
 }
@@ -1426,7 +1592,7 @@ function aimText(info) {
     case "well": return `ポテトを詰めるところ（${WELL.n}個分）`;
     case "wc": return `WC（チキン ${WC.trays}トレー）`;
     case "nozzle": { const n = NOZ[info.i]; return n ? `${n.cup.drink} ${n.cup.size}${gnow() - n.t0 >= POUR ? "（できた）" : "（注いでいます）"}` : info.name + "（空き）"; }
-    case "handoff": return role === "pack" ? "商品渡し台：持っている物を置く／手ぶらでタップで提供" : "商品渡し台";
+    case "handoff": return role === "pack" ? `提供台（${stageText()}）：置く／手ぶらでタップで番号を選んで提供` : "提供台";
     default: return info.name;
   }
 }
@@ -1456,8 +1622,8 @@ function loop(t) {
   const ct = clock0 + gnow();
   sHand.rotation.z = -(ct % 60) / 60 * Math.PI * 2; mHand.rotation.z = -(ct % 3600) / 3600 * Math.PI * 2; hHand.rotation.z = -(ct % 43200) / 43200 * Math.PI * 2;
   for (const a of ALARMS) { a.sp.visible = a.ringing; a.lt.intensity = a.ringing ? (Math.sin(t / 90) > 0 ? 1.6 : .2) : 0; if (a.ringing) a.sp.position.y = a.y + Math.abs(Math.sin(t / 160)) * .08; }
-  updateTarget();
-  renderer.render(scene, camera);
+  if (wtMode) { placeTags(); renderer.render(scene, wtCam); }
+  else { updateTarget(); renderer.render(scene, camera); }
   requestAnimationFrame(loop);
 }
 function initStock() {
@@ -1473,15 +1639,16 @@ function begin(r) {
 }
 $("#goPack").addEventListener("click", () => begin("pack"));
 $("#goFry").addEventListener("click", () => begin("fry"));
-initStock(); showWC(); showWell(); resetAsm(); refreshHand(); newOrder();
+initStock(); showWC(); showWell(); drawStage(); refreshHand(); newOrder();
 if (qs.has("shot")) {
   begin(qs.has("fry") ? "fry" : "pack");
   for (const k of ["x", "z", "yaw", "pitch"]) if (qs.has(k)) P[k] = +qs.get(k);
 }
 requestAnimationFrame(loop);
-window.__k3 = { P, H, interact, picks, SLOTS, FRY, OVEN, WELL, WC, SPOTS, CASE_T, BURGER, ALARMS, NOZ, queue, movePlayer, solids, tick, refreshHand, checkServe, needsOf, allowedConts,
-  get ASM() { return ASM; }, get target() { return target; }, get order() { return order; }, get role() { return role; }, begin, dropAction,
-  setOrder: o => { queue[0] = o; order = o; resetAsm(); }, skip: s => { skipOff += s; }, find: (kind, pred) => picks.map(p => p.userData.pick).find(i => i.kind === kind && (!pred || pred(i))) };
+window.__k3 = { P, H, interact, picks, SLOTS, FRY, OVEN, WELL, WC, SPOTS, CASE_T, BURGER, ALARMS, NOZ, queue, movePlayer, solids, tick, refreshHand, needsOf, allowedConts, slotAdd,
+  STAGE, WT, wtDrop, wtToHand, stagePut, serveTry, evalOrder, stageUnit, enterWT, exitWT, combine, newPack, newTray,
+  get target() { return target; }, get order() { return order; }, get role() { return role; }, get wtMode() { return wtMode; }, begin, dropAction,
+  setQueue: os => { queue.length = 0; os.forEach(o => queue.push(o)); order = queue[0]; drawBoards(); }, skip: s => { skipOff += s; }, find: (kind, pred) => picks.map(p => p.userData.pick).find(i => i.kind === kind && (!pred || pred(i))) };
 </script>
 </body>
 </html>
